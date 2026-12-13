@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { BadgeCheck, ExternalLink, Gift, MessageSquare, MonitorSmartphone, Plus, Repeat, ShieldCheck, Star, Users, ScanSearch, PenLine } from 'lucide-react';
-import { api, useApi, useAuth } from '../lib/api';
+import { api, useApi, useAuth, hrefFor } from '../lib/api';
 import { fmtDate, timeAgo } from '../lib/format';
 import { ErrorBox, Spinner, Stars } from '../components/ui';
 
@@ -99,7 +99,7 @@ export default function Dashboard() {
         {s && (
           <div className="flex gap-2">
             <Link to={`/place/${slug}`} className="btn-ghost"><ExternalLink size={16} /> Public page</Link>
-            <a href={s.kioskUrl} target="_blank" rel="noreferrer" className="btn-dark"><MonitorSmartphone size={16} /> Open reception kiosk</a>
+            <a href={hrefFor(s.kioskUrl)} target="_blank" rel="noreferrer" className="btn-dark"><MonitorSmartphone size={16} /> Open reception kiosk</a>
           </div>
         )}
       </div>

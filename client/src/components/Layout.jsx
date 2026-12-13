@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Info, LogOut, QrCode, Repeat2 } from 'lucide-react';
+import { Info, LogOut, Moon, QrCode, Repeat2, Sun } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '../lib/api';
 import { Avatar } from './ui';
 
@@ -16,12 +17,27 @@ export function Logo({ light = false }) {
 
 export function DemoBanner() {
   return (
-    <div className="border-b border-line bg-night text-center text-xs text-ink-soft">
+    <div className="border-b border-line bg-surface text-center text-xs text-ink-soft">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-6 py-1.5">
         <Info size={13} className="text-amber-300" />
         <span><b className="text-amber-300">Demo data.</b> Lumora × Samsung IT Case Competition, Case C. Locations are real places in Tashkent region; venue names, people, reviews and numbers are invented.</span>
       </div>
     </div>
+  );
+}
+
+export function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
+  const flip = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('1true.theme', next); } catch { /* private mode */ }
+    setTheme(next);
+  };
+  return (
+    <button onClick={flip} className="btn-ghost !px-3" title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
   );
 }
 
@@ -35,7 +51,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <DemoBanner />
-      <header className="sticky top-0 z-[1000] border-b border-line bg-night/85 backdrop-blur-md">
+      <header className="sticky top-0 z-[1000] border-b border-line bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6">
           <Logo />
           <nav className="flex items-center gap-1">
@@ -47,6 +63,7 @@ export default function Layout() {
             {user && user.role !== 'visitor' && <NavLink to="/dashboard" className={link}>Dashboard</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             {user?.role === 'visitor' && <NavLink to="/check-in" className="btn-primary !py-2"><QrCode size={16} /> Check in</NavLink>}
             {user ? (
               <>

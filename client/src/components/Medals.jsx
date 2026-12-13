@@ -10,7 +10,7 @@ export function LevelBar({ level }) {
         <span><span className="text-muted">Level {level.index}</span> <b className="font-display text-lg text-ink">{level.name}</b></span>
         {level.nextAt && <span className="text-muted">{level.nextAt - level.points} points to {level.nextName}</span>}
       </div>
-      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-night">
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-gradient-to-r from-brand to-[#9B8CFF]" style={{ width: `${pct * 100}%` }} />
       </div>
     </div>

@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, BadgeCheck, Camera, CheckCircle2, CircleSlash, Clock, Gift, Heart, Info, MapPin, Plus, QrCode, ScanSearch, Sparkles, Ticket, Timer, Users,
 } from 'lucide-react';
-import { api, useApi, useAuth } from '../lib/api';
+import { api, useApi, useAuth, asset } from '../lib/api';
 import { CROWD, ROAD, SOURCE_LABEL, TYPE_LABEL, WATER, fmtDate, fmtUZS, mmss, timeAgo } from '../lib/format';
 import { Avatar, ErrorBox, Modal, QrVerified, Segmented, Spinner, StatusChips, Stars, TrustScore, ProofStamp } from '../components/ui';
 import Cover from '../components/Cover';
@@ -214,7 +214,7 @@ function LiveTab({ live, isVerified }) {
     <div className="grid grid-cols-2 gap-4">
       {live.map((l) => (
         <div key={l.id} className="card overflow-hidden">
-          {l.photo && <div className="relative"><img src={l.photo} alt="" className="h-44 w-full object-cover" />{l.photo.startsWith('/scenes/') && <span className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">demo photo</span>}</div>}
+          {l.photo && <div className="relative"><img src={asset(l.photo)} alt="" className="h-44 w-full object-cover" />{l.photo.startsWith('/scenes/') && <span className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">demo photo</span>}</div>}
           <div className="p-4">
             <StatusChips crowd={l.crowd} water={l.water} road={l.road} />
             {l.note && <p className="mt-2.5 text-sm text-ink-soft">“{l.note}”</p>}

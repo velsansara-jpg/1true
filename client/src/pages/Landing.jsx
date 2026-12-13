@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { asset } from '../lib/api';
 import { ArrowRight, Building2, Camera, MapPin, QrCode, ScanSearch, Scale, Timer, Trophy, Users, Wallet } from 'lucide-react';
 import { ProofStamp, Stars, Avatar } from '../components/ui';
 import Medal from '../components/Medal';
@@ -18,10 +19,10 @@ function HeroDemo() {
   const proof = { checkedInAt: '2026-12-12T09:02:00Z', distanceM: 38, minutesOnSite: 47, locationMode: 'gps' };
   return (
     <div className="relative">
-      <div className="mb-4 ml-auto flex w-fit items-center gap-4 rounded-2xl border border-line bg-surface-2 px-5 py-3.5 text-white shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)]">
+      <div className="mb-4 ml-auto flex w-fit items-center gap-4 rounded-2xl border border-line bg-surface-2 px-5 py-3.5 text-ink shadow-[0_18px_40px_-20px_rgba(0,0,0,0.6)]">
         <QrCode size={22} className="text-[#3DD6E6]" />
         <div>
-          <div className="text-xs text-white/60">Reception screen, example</div>
+          <div className="text-xs text-muted">Reception screen, example</div>
           <div key={k} className="font-display text-3xl font-bold tracking-[0.08em] animate-pop">{code.slice(0, 3)} {code.slice(3)}</div>
         </div>
         <div className="h-10 w-1.5 overflow-hidden rounded-full bg-white/15">
@@ -83,7 +84,7 @@ export default function Landing() {
           </div>
           <div className="relative">
             <div className="pointer-events-none absolute -left-16 -top-10 rotate-[-14deg]" aria-hidden><Medal medal={{ id: 'h1', tier: 'gold', icon: 'scale', earned: true }} size={92} /></div>
-            <div className="pointer-events-none absolute -bottom-24 right-24 rotate-[12deg]" aria-hidden><Medal medal={{ id: 'h2', tier: 'turquoise', icon: 'wave', earned: true }} size={104} /></div>
+            <div className="pointer-events-none absolute -bottom-20 left-4 rotate-[12deg]" aria-hidden><Medal medal={{ id: 'h2', tier: 'turquoise', icon: 'wave', earned: true }} size={104} /></div>
             <HeroDemo />
           </div>
         </div>
@@ -171,7 +172,7 @@ export default function Landing() {
           <div className="grid grid-cols-2 gap-4">
             {[['pool', 'Quiet', 'bg-emerald-400', 'pool water warm', '40 min ago'], ['crowd', 'Busy', 'bg-rose-400', 'traffic near Gazalkent', '2 h ago'], ['mountain', 'Moderate', 'bg-amber-400', 'trail dry', '5 h ago'], ['lake', 'Quiet', 'bg-emerald-400', 'lake water cold', '9 h ago']].map(([img, crowd, dot, note, t]) => (
               <figure key={img} className="overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
-                <img src={`/scenes/${img}.svg`} alt="" className="h-36 w-full object-cover" />
+                <img src={asset(`/scenes/${img}.svg`)} alt="" className="h-36 w-full object-cover" />
                 <figcaption className="p-3.5">
                   <div className="flex items-center gap-2 text-sm font-medium"><span className={`h-2 w-2 rounded-full ${dot}`} />{crowd}, {note}</div>
                   <div className="mt-1 text-xs text-white/55">Checked-in guest, {t}</div>
@@ -210,7 +211,7 @@ export default function Landing() {
       </section>
 
       {/* Pass */}
-      <section className="border-y border-line bg-night">
+      <section className="border-y border-line bg-surface/60">
         <div className="mx-auto grid max-w-7xl grid-cols-[1fr_1fr] items-center gap-16 px-6 py-24">
           <div className="grid grid-cols-2 gap-4">
             {[['30', '#5B8CFF', '#3DD6E6', 'No freeze days'], ['90', '#C6F36B', '#3DD68C', '15 freeze days'], ['180', '#7CF0B5', '#FF8FB1', '30 freeze days'], ['365', '#8F86FF', '#4C6BFF', '45 freeze days']].map(([d, a, b, f], i) => (
@@ -305,7 +306,7 @@ export default function Landing() {
             <h2 className="text-3xl font-bold">See 1True as Nodira, a resort or a hostel</h2>
             <p className="mt-2 text-[#08121a]/75">Pick a profile to open the demo.</p>
           </div>
-          <Link to="/choose" className="btn !bg-night !px-6 !py-3.5 !text-base text-ink hover:!bg-surface">Choose your profile <ArrowRight size={18} /></Link>
+          <Link to="/choose" className="btn !bg-night !px-6 !py-3.5 !text-base !text-white hover:opacity-90">Choose your profile <ArrowRight size={18} /></Link>
         </div>
         <p className="mt-4 text-xs text-muted">Prototype. Data in the demo is invented; the locations are real places in Tashkent region.</p>
       </section>

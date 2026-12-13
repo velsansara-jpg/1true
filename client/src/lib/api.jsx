@@ -8,8 +8,21 @@ const store = {
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* ignore */ } },
 };
 
+export const STATIC = import.meta.env.VITE_STATIC === '1';
+const BASE = import.meta.env.BASE_URL || '/';
+// link to an in-app page that opens in a new tab (hash URLs on GitHub Pages)
+export const hrefFor = (p) => (STATIC ? `${BASE}#${p}` : p);
+// public files such as /scenes/pool.svg live under the site's base path on GitHub Pages
+export const asset = (p) => (p && p.startsWith('/') && !p.startsWith('/_') && !p.startsWith('/uploads') ? `${BASE}${p.slice(1)}` : p);
+
 export async function api(path, { method = 'GET', body } = {}) {
   const token = store.get(TOKEN_KEY);
+  if (STATIC) {
+    const { localRequest } = await import('./localServer.js');
+    const r = await localRequest(`/api${path}`, { method, body, token });
+    if (!r.ok) throw new Error(r.data.error || `Request failed (${r.status})`);
+    return r.data;
+  }
   let res;
   try {
     res = await fetch(`/api${path}`, {

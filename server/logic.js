@@ -1,5 +1,5 @@
 // Core rules of 1True: rotating codes, location check, trust score, AI check of old reviews.
-import crypto from 'node:crypto';
+import { hmacSha256, safeEqual } from './cryptox.js';
 
 export const RULES = {
   CODE_PERIOD_MS: 5000,      // the kiosk code changes every 5 seconds
@@ -9,15 +9,15 @@ export const RULES = {
   POINTS_CHECKIN: 10,
   POINTS_REVIEW: 50,         // given when the review is started, BEFORE the rating is chosen
   POINTS_LIVE: 20,
-  DEMO_MODE: process.env.DEMO_MODE !== 'false',
+  DEMO_MODE: globalThis.process?.env?.DEMO_MODE !== 'false',
 };
 
 export const nowIso = () => new Date().toISOString();
 
 // ---------- Rotating code (only the server can generate it) ----------
 export function codeForWindow(secret, placeId, window) {
-  const h = crypto.createHmac('sha256', secret).update(`${placeId}:${window}`).digest();
-  const num = h.readUInt32BE(0) % 1_000_000;
+  const h = hmacSha256(secret, `${placeId}:${window}`);
+  const num = new DataView(h.buffer).getUint32(0) % 1_000_000;
   return String(num).padStart(6, '0');
 }
 
@@ -36,7 +36,7 @@ export function isCodeValid(place, code, now = Date.now()) {
   const window = Math.floor(now / RULES.CODE_PERIOD_MS);
   for (let i = 0; i <= RULES.CODE_GRACE_WINDOWS; i++) {
     const expected = codeForWindow(place.qr_secret, place.id, window - i);
-    if (crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(code)))) return true;
+    if (safeEqual(expected, code)) return true;
   }
   return false;
 }

@@ -1,6 +1,6 @@
 // DEMO DATA. Locations are real places of Tashkent region (Charvak, Chimgan, Brichmulla, Beldersay ...),
 // but every venue name, person, review, rating and number below is invented for the IT Case Competition demo.
-import crypto from 'node:crypto';
+import { randomHex } from './cryptox.js';
 import { analyzeImportedReviews, RULES } from './logic.js';
 
 // small deterministic random generator, so the demo looks the same every time
@@ -130,8 +130,8 @@ export function seed(db) {
   db.exec('BEGIN');
   for (const p of PLACES) {
     const pid = insPlace.run(p.slug, p.name, p.type, p.area, p.district, p.lat, p.lng, 500, p.desc, p.price, JSON.stringify(p.amen),
-      p.owner ? owners[p.owner] : null, p.verified, p.verified ? crypto.randomBytes(24).toString('hex') : null,
-      p.verified ? crypto.randomBytes(8).toString('hex') : null, String(p.cover)).lastInsertRowid;
+      p.owner ? owners[p.owner] : null, p.verified, p.verified ? randomHex(24) : null,
+      p.verified ? randomHex(8) : null, String(p.cover)).lastInsertRowid;
     p.id = Number(pid);
 
     if (p.verified) {

@@ -1,8 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import './index.css';
-import { AuthProvider, useAuth } from './lib/api';
+
+try { document.documentElement.dataset.theme = localStorage.getItem('1true.theme') || 'dark'; } catch { document.documentElement.dataset.theme = 'dark'; }
+import { AuthProvider, useAuth, STATIC } from './lib/api';
+
+const Router = STATIC ? HashRouter : BrowserRouter;
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
 import ChooseProfile from './pages/ChooseProfile';
@@ -31,7 +35,7 @@ function NeedRole({ roles, children }) {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/kiosk/:slug" element={<Kiosk />} />
           <Route element={<Layout />}>
@@ -50,7 +54,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   </StrictMode>,
 );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, MapPin, Search, Trophy } from 'lucide-react';
-import { useApi } from '../lib/api';
+import { useApi, asset } from '../lib/api';
 import { timeAgo } from '../lib/format';
 import { Avatar, ErrorBox, Spinner, Stars, StatusChips } from '../components/ui';
 import Cover from '../components/Cover';
@@ -26,7 +26,7 @@ function FeedItem({ it }) {
         <div className="px-5 pb-5 pt-3">
           <StatusChips crowd={it.crowd} water={it.water} road={it.road} />
           {it.text && <p className="mt-2 text-[15px] text-ink-soft">“{it.text}”</p>}
-          {it.photo && <img src={it.photo} alt="" className="mt-3 h-52 w-full rounded-xl object-cover" />}
+          {it.photo && <img src={asset(it.photo)} alt="" className="mt-3 h-52 w-full rounded-xl object-cover" />}
         </div>
       )}
       {it.type === 'checkin' && (

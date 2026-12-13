@@ -118,7 +118,7 @@ export default function Pass() {
             <Link key={p.slug} to={`/place/${p.slug}`} className="card group overflow-hidden transition-colors hover:border-brand/50">
               <div className="relative">
                 <Cover hue={p.cover} type={p.type} className="h-28" />
-                <span className="absolute left-3 top-3 rounded-full bg-night/85 px-2.5 py-1 font-display text-sm font-bold text-points">−{p.passPercent}% with Pass</span>
+                <span className="absolute left-3 top-3 rounded-full bg-night/85 px-2.5 py-1 font-display text-sm font-bold text-[#FFA24C]">−{p.passPercent}% with Pass</span>
               </div>
               <div className="flex items-start justify-between gap-3 p-4">
                 <div className="min-w-0"><div className="truncate font-semibold">{p.name}</div><div className="flex items-center gap-1 text-xs text-muted"><MapPin size={12} /> {p.area}, {TYPE_LABEL[p.type].toLowerCase()}</div></div>
