@@ -14,7 +14,7 @@ function CodeInput({ value, onChange }) {
         className="absolute inset-0 opacity-0" aria-label="6-digit code" />
       <div className="flex gap-2">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className={`flex h-16 w-14 items-center justify-center rounded-xl border-2 bg-white font-display text-3xl font-bold ${i === value.length ? 'border-brand' : 'border-line'} ${i === 2 ? 'mr-3' : ''}`}>
+          <div key={i} className={`flex h-16 w-14 items-center justify-center rounded-xl border-2 bg-surface font-display text-3xl font-bold ${i === value.length ? 'border-brand' : 'border-line'} ${i === 2 ? 'mr-3' : ''}`}>
             {value[i] || ''}
           </div>
         ))}
@@ -64,7 +64,7 @@ export default function CheckIn() {
     const left = new Date(done.visit.unlockAt).getTime() - now;
     return (
       <div className="mx-auto max-w-xl px-6 py-16 text-center">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand text-white animate-pop"><CheckCircle2 size={40} /></div>
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand text-on-brand animate-pop"><CheckCircle2 size={40} /></div>
         <h1 className="mt-6 text-3xl font-bold">Visit verified!</h1>
         <p className="mt-2 text-ink-soft">Welcome to <b>{done.place.name}</b>. <span className="font-semibold text-points">+{done.pointsAdded} points</span> for checking in.</p>
         <div className="card mt-8 p-6">
@@ -115,8 +115,8 @@ export default function CheckIn() {
               {locState === 'error' && <span className="text-sm text-flag">Couldn’t get your location. Allow location access in the browser.</span>}
             </div>
             {config.data?.demoMode && (
-              <label className="mt-3 flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 cursor-pointer">
-                <input type="checkbox" className="h-4 w-4 accent-amber-600" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+              <label className="mt-3 flex items-center gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/12 px-3.5 py-2.5 text-sm text-amber-300 cursor-pointer">
+                <input type="checkbox" className="h-4 w-4 accent-amber-400" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
                 <span><b>Demo:</b> pretend I’m at this place (for the presentation — we are in Tashkent, not in Charvak)</span>
               </label>
             )}

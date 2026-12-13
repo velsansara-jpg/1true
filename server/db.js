@@ -16,6 +16,9 @@ export function openDb() {
   const db = new DatabaseSync(DB_FILE);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  // small migrations for databases created by an older version
+  try { db.exec('ALTER TABLE places ADD COLUMN pass_percent INTEGER'); } catch { /* already there */ }
+  try { db.exec('ALTER TABLE passes ADD COLUMN freeze_used INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
   return db;
 }
 
@@ -120,6 +123,42 @@ CREATE TABLE IF NOT EXISTS points_log (
   place_id INTEGER REFERENCES places(id),
   visit_id INTEGER REFERENCES visits(id),
   created_at TEXT NOT NULL
+);
+
+-- social + planning features
+CREATE TABLE IF NOT EXISTS follows (
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  friend_id INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, friend_id)
+);
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  place_id INTEGER NOT NULL REFERENCES places(id),
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, place_id)
+);
+CREATE TABLE IF NOT EXISTS trips (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  name TEXT NOT NULL,
+  trip_date TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS trip_places (
+  trip_id INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,
+  place_id INTEGER NOT NULL REFERENCES places(id),
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (trip_id, place_id)
+);
+CREATE TABLE IF NOT EXISTS passes (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  plan TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  started_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  cancelled_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_visits_place ON visits(place_id, checked_in_at);

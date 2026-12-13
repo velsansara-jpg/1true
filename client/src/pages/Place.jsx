@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, BadgeCheck, Camera, CheckCircle2, CircleSlash, Clock, Gift, Info, MapPin, QrCode, ScanSearch, Sparkles, Timer, Users,
+  AlertTriangle, ArrowLeft, BadgeCheck, Camera, CheckCircle2, CircleSlash, Clock, Gift, Heart, Info, MapPin, Plus, QrCode, ScanSearch, Sparkles, Ticket, Timer, Users,
 } from 'lucide-react';
 import { api, useApi, useAuth } from '../lib/api';
 import { CROWD, ROAD, SOURCE_LABEL, TYPE_LABEL, WATER, fmtDate, fmtUZS, mmss, timeAgo } from '../lib/format';
@@ -15,6 +15,40 @@ function useNow(ms = 1000) {
   return now;
 }
 
+// ---------- save + add to trip ----------
+function SaveActions({ place, onChange }) {
+  const [open, setOpen] = useState(false);
+  const [trips, setTrips] = useState(null);
+  const [msg, setMsg] = useState(null);
+  async function fav() {
+    await api(`/favorites/${place.slug}`, { method: place.isFavorite ? 'DELETE' : 'POST' }); onChange();
+  }
+  async function openTrips() { setOpen(!open); if (!trips) setTrips(await api('/trips')); }
+  async function addTo(t) {
+    await api(`/trips/${t.id}/places`, { method: 'POST', body: { slug: place.slug } });
+    if (!place.isFavorite) await api(`/favorites/${place.slug}`, { method: 'POST' });
+    setMsg(`Added to “${t.name}”`); setOpen(false); onChange();
+  }
+  return (
+    <div className="relative flex flex-col items-end gap-2">
+      <div className="flex gap-2">
+        <button onClick={fav} className={`btn-ghost ${place.isFavorite ? '!text-flag' : ''}`} aria-pressed={place.isFavorite}>
+          <Heart size={16} className={place.isFavorite ? 'fill-current' : ''} /> {place.isFavorite ? 'Saved' : 'Save'}
+        </button>
+        <button onClick={openTrips} className="btn-ghost"><Plus size={16} /> Add to trip</button>
+      </div>
+      {open && (
+        <div className="absolute right-0 top-12 z-20 w-64 rounded-2xl border border-line bg-surface-2 p-2 shadow-2xl">
+          {(trips || []).map((t) => <button key={t.id} onClick={() => addTo(t)} className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-surface cursor-pointer">{t.name}</button>)}
+          {trips && !trips.length && <p className="px-3 py-2 text-sm text-muted">No trips yet.</p>}
+          <Link to="/saved" className="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-surface">Plan a new trip</Link>
+        </div>
+      )}
+      {msg && <span className="text-xs text-brand">{msg}</span>}
+    </div>
+  );
+}
+
 // ---------- my visit banner ----------
 function VisitBanner({ visit, demoMode, onChange, onReview, onLive }) {
   const now = useNow();
@@ -25,9 +59,9 @@ function VisitBanner({ visit, demoMode, onChange, onReview, onLive }) {
   async function skip() { await api(`/visits/${visit.id}/skip-wait`, { method: 'POST' }); onChange(); }
   return (
     <div className="card mb-6 flex items-center gap-5 border-brand/30 bg-brand-soft/60 p-5">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-white"><CheckCircle2 size={24} /></span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-on-brand"><CheckCircle2 size={24} /></span>
       <div className="flex-1">
-        <div className="font-semibold">Your visit is verified · checked in {timeAgo(visit.checkedInAt)}{visit.locationMode === 'demo' && <span className="chip ml-2 bg-amber-100 text-amber-800">demo location</span>}</div>
+        <div className="font-semibold">Your visit is verified · checked in {timeAgo(visit.checkedInAt)}{visit.locationMode === 'demo' && <span className="chip ml-2 bg-amber-400/15 text-amber-300">demo location</span>}</div>
         <div className="mt-0.5 text-sm text-ink-soft">
           {unlocked
             ? (visit.reviewId ? `You left a ${visit.reviewRating}★ review. Thank you!` : 'You can now write a review and share what it’s like today.')
@@ -197,20 +231,20 @@ function AiTab({ reviews }) {
   const flagged = reviews.filter((r) => r.aiFlagged).length;
   return (
     <div>
-      <div className="card mb-4 flex gap-3 bg-white p-4 text-sm text-ink-soft">
+      <div className="card mb-4 flex gap-3 bg-surface p-4 text-sm text-ink-soft">
         <ScanSearch className="shrink-0 text-brand" size={20} />
         <div>These reviews were posted on maps and in Telegram <b>before</b> QR verification, so we can’t know if the author visited. Our AI check looked at {reviews.length} of them and found <b className="text-flag">{flagged} suspicious</b>. None of them count in the trust score.</div>
       </div>
       <div className="space-y-3">
         {reviews.map((r) => (
-          <div key={r.id} className={`card p-5 ${r.aiFlagged ? 'border-rose-200' : ''}`}>
+          <div key={r.id} className={`card p-5 ${r.aiFlagged ? 'border-rose-400/30' : ''}`}>
             <div className="flex items-center gap-2">
               <span className="font-semibold">{r.author}</span>
               <span className="text-xs text-muted">· {SOURCE_LABEL[r.source]} · {fmtDate(r.createdAt)}</span>
               <span className="ml-auto">
                 {r.aiFlagged
                   ? <span className="chip bg-flag-soft text-flag"><AlertTriangle size={12} /> Suspicious · {Math.round(r.aiScore * 100)}%</span>
-                  : <span className="chip bg-slate-100 text-slate-600"><CircleSlash size={12} /> Not verified · looks genuine</span>}
+                  : <span className="chip bg-surface-2 text-ink-soft"><CircleSlash size={12} /> Not verified · looks genuine</span>}
               </span>
             </div>
             <div className="mt-1"><Stars value={r.rating} /></div>
@@ -218,7 +252,7 @@ function AiTab({ reviews }) {
             {r.aiFlagged && (
               <div className="mt-3 rounded-xl bg-flag-soft/60 px-4 py-3">
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-flag">Why AI flagged it</div>
-                <ul className="space-y-1 text-sm text-rose-900">{r.aiReasons.map((x) => <li key={x}>• {x}</li>)}</ul>
+                <ul className="space-y-1 text-sm text-rose-300">{r.aiReasons.map((x) => <li key={x}>• {x}</li>)}</ul>
               </div>
             )}
           </div>
@@ -286,13 +320,22 @@ export default function Place() {
             <div className="flex items-center gap-2">
               {p.isVerified
                 ? <span className="chip bg-brand-soft text-brand"><BadgeCheck size={12} /> Verified place · live QR at reception</span>
-                : <span className="chip bg-slate-100 text-slate-600"><CircleSlash size={12} /> Not verified · not connected to 1True</span>}
-              <span className="chip bg-paper text-ink-soft">{TYPE_LABEL[p.type]}</span>
+                : <span className="chip bg-surface-2 text-ink-soft"><CircleSlash size={12} /> Not verified · not connected to 1True</span>}
+              <span className="chip bg-surface-2 text-ink-soft">{TYPE_LABEL[p.type]}</span>
             </div>
             <h1 className="mt-3 text-3xl font-bold tracking-tight">{p.name}</h1>
             <div className="mt-1 flex items-center gap-1 text-ink-soft"><MapPin size={15} /> {p.area} · {p.district} district, Tashkent region</div>
             <p className="mt-3 max-w-2xl text-ink-soft">{p.description}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">{p.amenities.map((a) => <span key={a} className="chip bg-paper text-ink-soft">{a}</span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-1.5">{p.amenities.map((a) => <span key={a} className="chip bg-surface-2 text-ink-soft">{a}</span>)}</div>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              {p.passPercent && <Link to="/pass" className="chip bg-points-soft !px-3 !py-1.5 !text-sm text-points"><Ticket size={14} /> −{p.passPercent}% with 1True Pass</Link>}
+              {p.friendsVisited?.length > 0 && (
+                <span className="flex items-center gap-2 text-sm text-ink-soft">
+                  <span className="flex -space-x-2">{p.friendsVisited.slice(0, 4).map((f) => <Link key={f.id} to={`/u/${f.id}`} className="rounded-full ring-2 ring-surface"><Avatar name={f.name} color={f.avatarColor} size={26} /></Link>)}</span>
+                  {p.friendsVisited.length === 1 ? `${p.friendsVisited[0].name} has been here` : `${p.friendsVisited[0].name} and ${p.friendsVisited.length - 1} more friends have been here`}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex flex-col items-end gap-3">
             <TrustScore score={p.trustScore} size="lg" />
@@ -302,6 +345,7 @@ export default function Place() {
               <Link to={`/check-in?place=${p.slug}`} className="btn-primary"><QrCode size={16} /> I’m here — check in</Link>
             )}
             {p.isMine && <Link to="/dashboard" className="btn-ghost">Open my dashboard</Link>}
+            {user?.role === 'visitor' && <SaveActions place={p} onChange={place.reload} />}
           </div>
         </div>
       </div>
@@ -310,7 +354,7 @@ export default function Place() {
 
       <div className="grid grid-cols-[1fr_320px] gap-6">
         <div>
-          <div className="mb-4 flex gap-1 rounded-xl border border-line bg-white p-1">
+          <div className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1">
             {TABS.map(([k, label, n]) => (
               <button key={k} onClick={() => setTab(k)}
                 className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors cursor-pointer ${tab === k ? (k === 'ai' ? 'bg-flag-soft text-flag' : 'bg-brand-soft text-brand') : 'text-ink-soft hover:bg-paper'}`}>

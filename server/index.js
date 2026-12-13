@@ -8,6 +8,7 @@ import QRCode from 'qrcode';
 import { openDb, UPLOAD_DIR } from './db.js';
 import { RULES, nowIso, currentCode, isCodeValid, distanceMeters, computeTrust, profileWeight } from './logic.js';
 import { seed, refreshLiveSeed, runAiCheck } from './seed.js';
+import { achievementsFor, levelFor, publicUser, feedFor, leaderboardFor, passFor, PASS_PLANS, seedSocial, pointsFor } from './social.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dirname, '..', 'dist');
@@ -21,8 +22,10 @@ if (!db.prepare('SELECT COUNT(*) AS n FROM places').get().n) {
   runAiCheck(db);
   refreshLiveSeed(db);
 }
+seedSocial(db);
 
 const app = express();
+app.set('trust proxy', true); // behind Render / Codespaces proxies: use the real https address in QR codes
 app.use(express.json({ limit: '8mb' }));
 
 // ---------- helpers ----------
@@ -77,7 +80,7 @@ function publicPlace(p) {
   return {
     id: p.id, slug: p.slug, name: p.name, type: p.type, area: p.area, district: p.district,
     lat: p.lat, lng: p.lng, radiusM: p.radius_m, description: p.description, priceFrom: p.price_from,
-    amenities: json(p.amenities, []), isVerified: !!p.is_verified, cover: Number(p.cover),
+    amenities: json(p.amenities, []), isVerified: !!p.is_verified, cover: Number(p.cover), passPercent: p.pass_percent || null,
     trustScore: trust.score, verifiedReviews: trust.count,
     oldReviews: imported.n, oldReviewsFlagged: imported.flagged || 0, oldReviewsAvg: imported.avg ? Math.round(imported.avg * 10) / 10 : null,
     live24h: { count: live.length, latest: live[0] || null },
@@ -154,6 +157,9 @@ app.get('/api/places/:slug', wrap((req) => {
     out.myLastVisit = v ? visitState(v) : null;
   }
   out.isMine = req.user && p.owner_id === req.user.id;
+  out.isFavorite = !!(req.user && one('SELECT 1 FROM favorites WHERE user_id = ? AND place_id = ?', req.user.id, p.id));
+  out.friendsVisited = req.user ? all(`SELECT DISTINCT u.id, u.name, u.avatar_color AS avatarColor FROM visits v JOIN users u ON u.id = v.user_id
+      JOIN follows f ON f.friend_id = v.user_id AND f.user_id = ? WHERE v.place_id = ? LIMIT 6`, req.user.id, p.id) : [];
   return out;
 }));
 
@@ -279,8 +285,9 @@ app.post('/api/visits/:id/live', wrap((req) => {
   const t = nowIso();
   const id = run('INSERT INTO live_reports (place_id,user_id,visit_id,crowd,water,road,note,photo,created_at) VALUES (?,?,?,?,?,?,?,?,?)',
     v.place_id, user.id, v.id, crowd, water, road, String(note).slice(0, 300), photo, t).lastInsertRowid;
-  run('INSERT INTO points_log (user_id, amount, reason, place_id, visit_id, created_at) VALUES (?,?,?,?,?,?)', user.id, RULES.POINTS_LIVE, 'Today on site report', v.place_id, v.id, t);
-  return { liveReportId: id, pointsAdded: RULES.POINTS_LIVE };
+  const livePoints = passFor(db, user.id) ? RULES.POINTS_LIVE * 2 : RULES.POINTS_LIVE; // 1True Pass: double points for today's status
+  run('INSERT INTO points_log (user_id, amount, reason, place_id, visit_id, created_at) VALUES (?,?,?,?,?,?)', user.id, livePoints, livePoints > RULES.POINTS_LIVE ? 'Today on site report (Pass: double points)' : 'Today on site report', v.place_id, v.id, t);
+  return { liveReportId: id, pointsAdded: livePoints };
 }));
 
 app.get('/api/me', wrap((req) => {
@@ -293,7 +300,147 @@ app.get('/api/me', wrap((req) => {
   const log = all(`SELECT l.*, p.name AS place_name FROM points_log l LEFT JOIN places p ON p.id = l.place_id WHERE l.user_id = ? ORDER BY l.created_at DESC LIMIT 50`, user.id)
     .map((l) => ({ id: l.id, amount: l.amount, reason: l.reason, place: l.place_name, createdAt: l.created_at }));
   const reviews = one('SELECT COUNT(*) AS n FROM reviews WHERE user_id = ?', user.id).n;
-  return { ...base, points, visits, pointsLog: log, reviewsCount: reviews, profileWeight: profileWeight(visits.length) };
+  const pub = publicUser(db, user, user.id);
+  return { ...base, points, visits, pointsLog: log, reviewsCount: reviews, profileWeight: profileWeight(visits.length),
+    level: levelFor(points), medals: achievementsFor(db, user.id), pass: passFor(db, user.id), followers: pub.followers, following: pub.following };
+}));
+
+// ---------- friends, feed, medals ----------
+app.get('/api/feed', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  return { items: feedFor(db, user.id), leaderboard: leaderboardFor(db, user.id) };
+}));
+
+app.get('/api/people', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const q = String(req.query.q || '').trim().toLowerCase();
+  let rows = all("SELECT u.* FROM users u WHERE u.role = 'visitor' AND u.id != ? AND EXISTS (SELECT 1 FROM visits v WHERE v.user_id = u.id)", user.id);
+  if (q) rows = rows.filter((u) => u.name.toLowerCase().includes(q));
+  return rows.map((u) => publicUser(db, u, user.id)).sort((a, b) => Number(b.isFollowing) - Number(a.isFollowing) || b.points - a.points).slice(0, 24);
+}));
+
+app.get('/api/users/:id', wrap((req) => {
+  const u = one('SELECT * FROM users WHERE id = ?', Number(req.params.id));
+  if (!u || u.role !== 'visitor') throw new HttpError(404, 'Profile not found');
+  const pub = publicUser(db, u, req.user?.id);
+  const reviews = all(`SELECT r.id, r.rating, r.text, r.created_at, p.slug, p.name AS place_name, p.area FROM reviews r JOIN places p ON p.id = r.place_id
+                       WHERE r.user_id = ? AND r.visit_id IS NOT NULL ORDER BY r.created_at DESC LIMIT 10`, u.id)
+    .map((r) => ({ id: r.id, rating: r.rating, text: r.text, createdAt: r.created_at, place: { slug: r.slug, name: r.place_name, area: r.area } }));
+  const places = all(`SELECT p.slug, p.name, p.area, COUNT(*) AS n FROM visits v JOIN places p ON p.id = v.place_id WHERE v.user_id = ? GROUP BY p.id ORDER BY n DESC LIMIT 8`, u.id);
+  return { ...pub, reviewsCount: pub.reviews, medals: achievementsFor(db, u.id), reviews, places };
+}));
+
+app.post('/api/follow/:id', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const id = Number(req.params.id);
+  if (id === user.id) throw new HttpError(400, 'You can’t follow yourself.');
+  if (!one("SELECT 1 FROM users WHERE id = ? AND role = 'visitor'", id)) throw new HttpError(404, 'Profile not found');
+  run('INSERT OR IGNORE INTO follows (user_id, friend_id, created_at) VALUES (?,?,?)', user.id, id, nowIso());
+  return { following: true };
+}));
+app.delete('/api/follow/:id', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  run('DELETE FROM follows WHERE user_id = ? AND friend_id = ?', user.id, Number(req.params.id));
+  return { following: false };
+}));
+
+// ---------- favorites and trip plans ----------
+app.get('/api/favorites', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  return all('SELECT p.* FROM favorites f JOIN places p ON p.id = f.place_id WHERE f.user_id = ? ORDER BY f.created_at DESC', user.id).map(publicPlace);
+}));
+app.post('/api/favorites/:slug', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const p = placeBySlug(req.params.slug);
+  run('INSERT OR IGNORE INTO favorites (user_id, place_id, created_at) VALUES (?,?,?)', user.id, p.id, nowIso());
+  return { favorite: true };
+}));
+app.delete('/api/favorites/:slug', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const p = placeBySlug(req.params.slug);
+  run('DELETE FROM favorites WHERE user_id = ? AND place_id = ?', user.id, p.id);
+  return { favorite: false };
+}));
+
+function myTrip(req) {
+  const user = needUser(req, 'visitor');
+  const t = one('SELECT * FROM trips WHERE id = ? AND user_id = ?', Number(req.params.id), user.id);
+  if (!t) throw new HttpError(404, 'Trip not found');
+  return t;
+}
+function tripOut(t) {
+  const places = all('SELECT p.*, tp.position FROM trip_places tp JOIN places p ON p.id = tp.place_id WHERE tp.trip_id = ? ORDER BY tp.position', t.id).map(publicPlace);
+  return { id: t.id, name: t.name, date: t.trip_date, createdAt: t.created_at, places, budgetFrom: places.reduce((a, p) => a + (p.priceFrom || 0), 0) };
+}
+app.get('/api/trips', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  return all('SELECT * FROM trips WHERE user_id = ? ORDER BY COALESCE(trip_date, created_at)', user.id).map(tripOut);
+}));
+app.post('/api/trips', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const name = String(req.body.name || '').trim();
+  if (name.length < 2) throw new HttpError(400, 'Give the trip a name.');
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(req.body.date || '') ? req.body.date : null;
+  const id = run('INSERT INTO trips (user_id, name, trip_date, created_at) VALUES (?,?,?,?)', user.id, name.slice(0, 80), date, nowIso()).lastInsertRowid;
+  return tripOut(one('SELECT * FROM trips WHERE id = ?', id));
+}));
+app.delete('/api/trips/:id', wrap((req) => {
+  const t = myTrip(req);
+  run('DELETE FROM trip_places WHERE trip_id = ?', t.id); run('DELETE FROM trips WHERE id = ?', t.id);
+  return { ok: true };
+}));
+app.post('/api/trips/:id/places', wrap((req) => {
+  const t = myTrip(req);
+  const p = placeBySlug(req.body.slug);
+  const pos = one('SELECT COALESCE(MAX(position), -1) + 1 AS n FROM trip_places WHERE trip_id = ?', t.id).n;
+  run('INSERT OR IGNORE INTO trip_places (trip_id, place_id, position) VALUES (?,?,?)', t.id, p.id, pos);
+  return tripOut(t);
+}));
+app.delete('/api/trips/:id/places/:slug', wrap((req) => {
+  const t = myTrip(req);
+  const p = placeBySlug(req.params.slug);
+  run('DELETE FROM trip_places WHERE trip_id = ? AND place_id = ?', t.id, p.id);
+  return tripOut(t);
+}));
+app.post('/api/trips/:id/move', wrap((req) => {
+  const t = myTrip(req);
+  const slugs = Array.isArray(req.body.slugs) ? req.body.slugs : [];
+  slugs.forEach((s, i) => { const p = one('SELECT id FROM places WHERE slug = ?', String(s)); if (p) run('UPDATE trip_places SET position = ? WHERE trip_id = ? AND place_id = ?', i, t.id, p.id); });
+  return tripOut(t);
+}));
+
+// ---------- 1True Pass ----------
+// Pass = member discounts at partner places. It never changes reviews, ratings or the trust score.
+app.get('/api/pass', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const partners = all('SELECT * FROM places WHERE is_verified = 1 AND pass_percent IS NOT NULL ORDER BY pass_percent DESC, name').map(publicPlace);
+  return { pass: passFor(db, user.id), plans: PASS_PLANS, partners, demo: RULES.DEMO_MODE };
+}));
+app.post('/api/pass/activate', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  if (!RULES.DEMO_MODE) throw new HttpError(400, 'Payments are not connected in this prototype.');
+  const plan = PASS_PLANS.find((p) => p.id === req.body.plan);
+  if (!plan) throw new HttpError(400, 'Choose a plan.');
+  run('UPDATE passes SET cancelled_at = ? WHERE user_id = ? AND cancelled_at IS NULL', nowIso(), user.id);
+  const start = Date.now();
+  run('INSERT INTO passes (user_id, plan, price, started_at, expires_at) VALUES (?,?,?,?,?)', user.id, plan.id, plan.price, new Date(start).toISOString(), new Date(start + plan.days * 86400e3).toISOString());
+  return { pass: passFor(db, user.id) };
+}));
+// Freeze: pause the Pass for some days (illness, trip abroad): the end date moves later.
+app.post('/api/pass/freeze', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  const pass = passFor(db, user.id);
+  if (!pass) throw new HttpError(400, 'You don’t have an active Pass.');
+  const days = Math.floor(Number(req.body.days));
+  if (!(days >= 1 && days <= pass.freezeLeft)) throw new HttpError(400, pass.freezeLeft ? `You can freeze from 1 to ${pass.freezeLeft} days.` : 'This plan has no freeze days.');
+  const p = one('SELECT * FROM passes WHERE id = ?', pass.id);
+  run('UPDATE passes SET expires_at = ?, freeze_used = freeze_used + ? WHERE id = ?', new Date(new Date(p.expires_at).getTime() + days * 86400e3).toISOString(), days, p.id);
+  return { pass: passFor(db, user.id) };
+}));
+app.post('/api/pass/cancel', wrap((req) => {
+  const user = needUser(req, 'visitor');
+  run('UPDATE passes SET cancelled_at = ? WHERE user_id = ? AND cancelled_at IS NULL', nowIso(), user.id);
+  return { pass: null };
 }));
 
 // ---------- organizer / hostel dashboard ----------

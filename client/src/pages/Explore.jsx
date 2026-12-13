@@ -48,7 +48,7 @@ export default function Explore() {
         {/* filters */}
         <aside className="space-y-6">
           <div className="flex items-center gap-2 text-sm font-semibold"><SlidersHorizontal size={16} /> Filters</div>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-3.5 py-3 text-sm font-medium cursor-pointer">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-sm font-medium cursor-pointer">
             <span className="flex items-center gap-2"><BadgeCheck size={16} className="text-brand" /> Verified only</span>
             <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} />
           </label>
@@ -74,7 +74,7 @@ export default function Explore() {
             <div className="flex flex-wrap gap-1.5">
               {AMENITIES.map((a) => (
                 <button key={a} onClick={() => toggle(amen, setAmen, a)}
-                  className={`chip border cursor-pointer ${amen.includes(a) ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-ink-soft'}`}>{a}</button>
+                  className={`chip border cursor-pointer ${amen.includes(a) ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface text-ink-soft'}`}>{a}</button>
               ))}
             </div>
           </div>
@@ -105,10 +105,10 @@ export default function Explore() {
                             <span className="chip bg-brand-soft text-brand"><BadgeCheck size={12} /> {p.verifiedReviews} QR-verified reviews</span>
                             {p.live24h.latest ? (
                               <span className={`chip ${CROWD[p.live24h.latest.crowd].cls}`}><span className={`h-2 w-2 rounded-full ${CROWD[p.live24h.latest.crowd].dot}`} />{CROWD[p.live24h.latest.crowd].label} today, {timeAgo(p.live24h.latest.created_at)}</span>
-                            ) : <span className="chip bg-slate-100 text-slate-500">No updates today</span>}
+                            ) : <span className="chip bg-surface-2 text-ink-soft">No updates today</span>}
                           </>
                         ) : (
-                          <span className="chip bg-slate-100 text-slate-500">{p.oldReviews} old reviews, {p.oldReviewsFlagged} look suspicious</span>
+                          <span className="chip bg-surface-2 text-ink-soft">{p.oldReviews} old reviews, {p.oldReviewsFlagged} look suspicious</span>
                         )}
                       </div>
                       <div className="mt-auto flex items-center justify-between pt-3 text-sm">

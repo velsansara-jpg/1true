@@ -108,14 +108,14 @@ export default function Dashboard() {
         <div className="mb-6 flex gap-2">
           {places.data.map((p) => (
             <button key={p.slug} onClick={() => { setSlug(p.slug); setTab('overview'); }}
-              className={`rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer ${p.slug === slug ? 'border-brand bg-white text-brand ring-4 ring-brand/10' : 'border-line bg-white text-ink-soft hover:bg-paper'}`}>{p.name}</button>
+              className={`rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer ${p.slug === slug ? 'border-brand bg-surface text-brand ring-4 ring-brand/10' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>{p.name}</button>
           ))}
         </div>
       )}
 
       {!s ? <Spinner /> : (
         <>
-          <div className="mb-6 flex gap-1 rounded-xl border border-line bg-white p-1">
+          <div className="mb-6 flex gap-1 rounded-xl border border-line bg-surface p-1">
             {[['overview', 'Overview'], ['reviews', `Reviews · ${s.totals.verifiedReviews}`], ['deals', `Deals · ${s.deals.filter((d) => d.active).length}`], ['stats', 'Statistics']].map(([k, l]) => (
               <button key={k} onClick={() => setTab(k)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold cursor-pointer ${tab === k ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-paper'}`}>{l}</button>
             ))}
@@ -124,12 +124,12 @@ export default function Dashboard() {
           {tab === 'overview' && (
             <div className="space-y-6">
               <div className="grid grid-cols-6 gap-3">
-                <Kpi icon={ShieldCheck} label="Trust score" value={s.place.trustScore?.toFixed(1) ?? '—'} hint="from verified reviews" tone="bg-brand text-white" />
+                <Kpi icon={ShieldCheck} label="Trust score" value={s.place.trustScore?.toFixed(1) ?? '—'} hint="from verified reviews" tone="bg-brand text-on-brand" />
                 <Kpi icon={BadgeCheck} label="Check-ins" value={s.totals.checkins30d} hint="last 30 days" />
                 <Kpi icon={Users} label="Unique guests" value={s.totals.guests30d} hint="last 30 days" />
-                <Kpi icon={Star} label="Average rating" value={s.totals.avgRating ?? '—'} hint={`${s.totals.verifiedReviews} verified reviews`} tone="bg-amber-50 text-amber-600" />
-                <Kpi icon={Repeat} label="Repeat guests" value={`${s.totals.repeatGuestsPct}%`} hint="visited 2+ times" tone="bg-sky-50 text-sky-700" />
-                <Kpi icon={PenLine} label="Review rate" value={`${s.totals.reviewRatePct}%`} hint="check-ins → reviews" tone="bg-violet-50 text-violet-700" />
+                <Kpi icon={Star} label="Average rating" value={s.totals.avgRating ?? '—'} hint={`${s.totals.verifiedReviews} verified reviews`} tone="bg-amber-400/12 text-amber-300" />
+                <Kpi icon={Repeat} label="Repeat guests" value={`${s.totals.repeatGuestsPct}%`} hint="visited 2+ times" tone="bg-sky-400/12 text-sky-300" />
+                <Kpi icon={PenLine} label="Review rate" value={`${s.totals.reviewRatePct}%`} hint="check-ins → reviews" tone="bg-violet-400/12 text-violet-300" />
               </div>
               <div className="card p-6">
                 <div className="mb-4 flex items-center justify-between">
@@ -139,13 +139,13 @@ export default function Dashboard() {
                 <div className="h-72">
                   <ResponsiveContainer>
                     <AreaChart data={s.daily} margin={{ left: -20, right: 8 }}>
-                      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#00778a" stopOpacity=".3" /><stop offset="1" stopColor="#00778a" stopOpacity="0" /></linearGradient></defs>
-                      <CartesianGrid stroke="#dce5e8" vertical={false} />
-                      <XAxis dataKey="day" tickFormatter={(d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} tick={{ fontSize: 11, fill: '#5f7880' }} interval={4} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#5f7880' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                      <Tooltip labelFormatter={(d) => fmtDate(d)} contentStyle={{ borderRadius: 12, border: '1px solid #dce5e8', fontSize: 12 }} />
-                      <Area type="monotone" dataKey="checkins" name="Check-ins" stroke="#00778a" strokeWidth={2} fill="url(#g)" />
-                      <Area type="monotone" dataKey="reviews" name="Reviews" stroke="#f59e0b" strokeWidth={2} fill="transparent" />
+                      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3DD6E6" stopOpacity=".3" /><stop offset="1" stopColor="#3DD6E6" stopOpacity="0" /></linearGradient></defs>
+                      <CartesianGrid stroke="#213E53" vertical={false} />
+                      <XAxis dataKey="day" tickFormatter={(d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} tick={{ fontSize: 11, fill: '#7D96A2' }} interval={4} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#7D96A2' }} axisLine={false} tickLine={false} allowDecimals={false} />
+                      <Tooltip labelFormatter={(d) => fmtDate(d)} contentStyle={{ borderRadius: 12, border: '1px solid #213E53', background: '#112737', color: '#EAF3F6', fontSize: 12 }} />
+                      <Area type="monotone" dataKey="checkins" name="Check-ins" stroke="#3DD6E6" strokeWidth={2} fill="url(#g)" />
+                      <Area type="monotone" dataKey="reviews" name="Reviews" stroke="#FFA24C" strokeWidth={2} fill="transparent" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -211,11 +211,11 @@ export default function Dashboard() {
                 <div className="mt-4 h-60">
                   <ResponsiveContainer>
                     <BarChart data={s.weekday.map((w) => ({ ...w, name: WEEKDAYS[w.wd] }))} margin={{ left: -20 }}>
-                      <CartesianGrid stroke="#dce5e8" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#5f7880' }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: '#5f7880' }} axisLine={false} tickLine={false} />
-                      <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
-                      <Bar dataKey="n" name="Check-ins" fill="#00778a" radius={[6, 6, 0, 0]} />
+                      <CartesianGrid stroke="#213E53" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#7D96A2' }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: '#7D96A2' }} axisLine={false} tickLine={false} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #213E53', background: '#112737', color: '#EAF3F6', fontSize: 12 }} cursor={{ fill: '#3DD6E612' }} />
+                      <Bar dataKey="n" name="Check-ins" fill="#3DD6E6" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -251,7 +251,7 @@ export default function Dashboard() {
                 <div className="flex items-center gap-2 font-semibold"><ScanSearch size={18} className="text-brand" /> Protection from fake reviews</div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-paper p-4"><div className="text-2xl font-bold">{s.place.oldReviews}</div><div className="text-xs text-muted">old reviews imported from maps & Telegram</div></div>
-                  <div className="rounded-xl bg-flag-soft p-4"><div className="text-2xl font-bold text-flag">{s.place.oldReviewsFlagged}</div><div className="text-xs text-rose-900/70">flagged by AI as suspicious</div></div>
+                  <div className="rounded-xl bg-flag-soft p-4"><div className="text-2xl font-bold text-flag">{s.place.oldReviewsFlagged}</div><div className="text-xs text-rose-300/80">flagged by AI as suspicious</div></div>
                 </div>
                 <p className="mt-3 text-sm text-ink-soft">None of the old reviews count in your trust score — positive or negative. Competitors can’t post fake one-star reviews, because reviewing needs a check-in at your kiosk.</p>
               </div>

@@ -1,0 +1,13 @@
+# One-click deploy on Render (render.com → New → Blueprint → pick this repository).
+# The demo database is created automatically on first start.
+services:
+  - type: web
+    name: 1true
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npx vite build
+    startCommand: node --no-warnings server/index.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: DEMO_MODE
+        value: "true"

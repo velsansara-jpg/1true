@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Info, LogOut, Repeat2 } from 'lucide-react';
+import { Info, LogOut, QrCode, Repeat2 } from 'lucide-react';
 import { useAuth } from '../lib/api';
 import { Avatar } from './ui';
 
@@ -16,7 +16,7 @@ export function Logo({ light = false }) {
 
 export function DemoBanner() {
   return (
-    <div className="bg-ink text-center text-xs text-white/85">
+    <div className="border-b border-line bg-night text-center text-xs text-ink-soft">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-6 py-1.5">
         <Info size={13} className="text-amber-300" />
         <span><b className="text-amber-300">Demo data.</b> Lumora × Samsung IT Case Competition, Case C. Locations are real places in Tashkent region; venue names, people, reviews and numbers are invented.</span>
@@ -31,26 +31,29 @@ const ROLE_LABEL = { visitor: 'Visitor', organizer: 'Organizer', hostel: 'Hostel
 export default function Layout() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
-  const link = ({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-white'}`;
+  const link = ({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-surface hover:text-ink'}`;
   return (
     <div className="flex min-h-screen flex-col">
       <DemoBanner />
-      <header className="sticky top-0 z-[1000] border-b border-line bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-[1000] border-b border-line bg-night/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6">
           <Logo />
           <nav className="flex items-center gap-1">
-            <NavLink to="/explore" className={link}>Explore places</NavLink>
-            {user?.role === 'visitor' && <NavLink to="/check-in" className={link}>Check in</NavLink>}
-            {user?.role === 'visitor' && <NavLink to="/me" className={link}>My profile</NavLink>}
+            <NavLink to="/explore" className={link}>Explore</NavLink>
+            {user?.role === 'visitor' && <NavLink to="/feed" className={link}>Friends</NavLink>}
+            {user?.role === 'visitor' && <NavLink to="/saved" className={link}>Saved & trips</NavLink>}
+            {user?.role === 'visitor' && <NavLink to="/pass" className={link}>1True Pass</NavLink>}
+            {user?.role === 'visitor' && <NavLink to="/me" className={link}>Profile</NavLink>}
             {user && user.role !== 'visitor' && <NavLink to="/dashboard" className={link}>Dashboard</NavLink>}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {user?.role === 'visitor' && <NavLink to="/check-in" className="btn-primary !py-2"><QrCode size={16} /> Check in</NavLink>}
             {user ? (
               <>
-                <button onClick={() => nav(ROLE_HOME[user.role])} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white cursor-pointer">
+                <button onClick={() => nav(ROLE_HOME[user.role])} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface cursor-pointer">
                   <Avatar name={user.name} color={user.avatarColor} size={30} />
                   <span className="text-left leading-tight">
-                    <span className="block max-w-56 truncate text-sm font-semibold">{user.name}</span>
+                    <span className="block max-w-40 truncate text-sm font-semibold">{user.name}</span>
                     <span className="block text-[11px] text-muted">{ROLE_LABEL[user.role]}</span>
                   </span>
                 </button>

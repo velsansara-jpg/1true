@@ -44,11 +44,11 @@ export default function ChooseProfile() {
           const active = r === role;
           return (
             <button key={r} role="radio" aria-checked={active} onClick={() => setRole(r)}
-              className={`card relative flex flex-col items-start p-6 text-left transition-all cursor-pointer ${active ? 'border-brand ring-4 ring-brand/10' : 'hover:border-slate-300'}`}>
-              <span className={`absolute right-5 top-5 flex h-5 w-5 items-center justify-center rounded-full border-2 ${active ? 'border-brand' : 'border-slate-300'}`}>
+              className={`card relative flex flex-col items-start p-6 text-left transition-all cursor-pointer ${active ? 'border-brand ring-4 ring-brand/10' : 'hover:border-[#35566e]'}`}>
+              <span className={`absolute right-5 top-5 flex h-5 w-5 items-center justify-center rounded-full border-2 ${active ? 'border-brand' : 'border-[#35566e]'}`}>
                 {active && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
               </span>
-              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${active ? 'bg-brand text-white' : 'bg-brand-soft text-brand'}`}><Icon size={26} /></span>
+              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${active ? 'bg-brand text-on-brand' : 'bg-brand-soft text-brand'}`}><Icon size={26} /></span>
               <span className="mt-5 text-xl font-bold">{title}</span>
               <span className="mt-1.5 text-sm text-ink-soft">{line}</span>
             </button>

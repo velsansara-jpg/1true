@@ -33,11 +33,11 @@ export default function Kiosk() {
   }, [slug, key]);
 
   if (error) {
-    return <div className="flex min-h-screen items-center justify-center bg-ink p-10 text-center text-white"><div><Logo light /><p className="mt-6 text-lg text-white/80">{error}</p></div></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-night p-10 text-center text-white"><div><Logo light /><p className="mt-6 text-lg text-white/80">{error}</p></div></div>;
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-ink text-white" style={{ minWidth: 0 }}>
+    <div className="flex min-h-screen flex-col bg-night text-white" style={{ minWidth: 0 }}>
       <div className="flex items-center justify-between px-10 py-6">
         <Logo light />
         <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ export default function Kiosk() {
       </div>
 
       <div className="flex flex-1 items-center justify-center gap-20 px-10 pb-10">
-        <div className="relative rounded-[32px] bg-white p-6 shadow-2xl shadow-black/40">
+        <div className="relative rounded-[32px] bg-surface p-6 shadow-2xl shadow-black/40">
           {data ? <img key={data.window} src={data.qr} alt="Check-in QR code" className="h-[min(56vh,520px)] w-[min(56vh,520px)] animate-pop" /> : <div className="h-[min(56vh,520px)] w-[min(56vh,520px)]" />}
           {offline && <div className="absolute inset-0 flex items-center justify-center rounded-[32px] bg-white/90 text-ink"><WifiOff className="mr-2" /> Reconnecting…</div>}
         </div>
