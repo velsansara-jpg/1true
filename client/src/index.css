@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/bricolage-grotesque';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Onest Variable', sans-serif;
+  /* Palette: Chatkal night, mountain air, Charvak water, apricot, pomegranate */
+  --color-ink: #12303a;
+  --color-ink-soft: #3b5761;
+  --color-muted: #5f7880;
+  --color-line: #dce5e8;
+  --color-paper: #f2f5f6;
+  --color-brand: #00778a;
+  --color-brand-dark: #005b6a;
+  --color-brand-soft: #e0f1f3;
+  --color-points: #c96418;
+  --color-points-soft: #fcefe3;
+  --color-flag: #b8253d;
+  --color-flag-soft: #fbe9ec;
+}
+
+html, body, #root { min-height: 100%; }
+h1, h2, h3, .font-display { font-family: var(--font-display); font-optical-sizing: auto; text-wrap: balance; }
+::selection { background: #b6e3ea; color: var(--color-ink); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent); outline-offset: 2px; border-radius: 10px; }
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  min-width: 1100px; /* desktop website */
+}
+
+@utility card { @apply bg-white rounded-2xl border border-line; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-ghost { @apply btn bg-white text-ink border border-line hover:bg-paper; }
+@utility btn-dark { @apply btn bg-ink text-white hover:bg-black; }
+@utility input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10; }
+@utility label { @apply text-[13px] font-medium text-muted; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold; }
+
+.leaflet-container { font-family: var(--font-sans); border-radius: 1rem; }
+.pin { background: transparent; border: none; }
+.pin span {
+  display: inline-flex; align-items: center; gap: 4px; transform: translate(-50%, -100%);
+  white-space: nowrap; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); border: 2px solid white;
+}
+.pin.verified span { background: #00778a; color: white; }
+.pin.unverified span { background: #eef2f3; color: #5f7880; }
+.pin.active span { background: #12303a; color: white; transform: translate(-50%, -100%) scale(1.15); }
+
+@keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes pop { 0% { transform: scale(.96); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+.animate-pop { animation: pop .35s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ticket-stub notches on the proof stamp */
+.ticket {
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+@keyframes drainY { from { transform: scaleY(1); } to { transform: scaleY(0); } }
