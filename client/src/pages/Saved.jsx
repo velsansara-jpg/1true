@@ -38,7 +38,7 @@ function TripCard({ trip, favorites, onChange }) {
               <div className="truncate font-semibold hover:text-brand">{p.name}</div>
               <div className="text-xs text-muted">{p.area}, from {fmtUZS(p.priceFrom)}{p.passPercent ? `, −${p.passPercent}% with Pass` : ''}</div>
             </Link>
-            {p.live24h.latest && <span className={`chip ${CROWD[p.live24h.latest.crowd].cls}`}><span className={`h-2 w-2 rounded-full ${CROWD[p.live24h.latest.crowd].dot}`} />{CROWD[p.live24h.latest.crowd].label} today</span>}
+            {p.live24h.latest && <span className={`hidden sm:inline-flex chip ${CROWD[p.live24h.latest.crowd].cls}`}><span className={`h-2 w-2 rounded-full ${CROWD[p.live24h.latest.crowd].dot}`} />{CROWD[p.live24h.latest.crowd].label} today</span>}
             <button disabled={i === 0} onClick={() => move(i, -1)} className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink disabled:opacity-30 cursor-pointer" aria-label="Move up"><ArrowUp size={15} /></button>
             <button disabled={i === trip.places.length - 1} onClick={() => move(i, 1)} className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink disabled:opacity-30 cursor-pointer" aria-label="Move down"><ArrowDown size={15} /></button>
             <button onClick={() => remove(p.slug)} className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-flag cursor-pointer" aria-label="Remove from trip"><X size={15} /></button>
@@ -46,8 +46,8 @@ function TripCard({ trip, favorites, onChange }) {
         ))}
         {!trip.places.length && <li className="rounded-xl border border-dashed border-line p-5 text-center text-sm text-muted">No places yet. Add one from your saved places.</li>}
       </ol>
-      <div className="mt-4 flex items-center gap-2">
-        <select className="input !w-72" value={adding} onChange={(e) => add(e.target.value)}>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <select className="input sm:!w-72" value={adding} onChange={(e) => add(e.target.value)}>
           <option value="">Add a saved place…</option>
           {options.map((f) => <option key={f.slug} value={f.slug}>{f.name}</option>)}
         </select>
@@ -74,8 +74,8 @@ export default function Saved() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="flex items-end justify-between gap-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div>
           <h1 className="text-4xl font-bold tracking-tight">Saved places and trips</h1>
           <p className="mt-1 text-ink-soft">Save places, compare two or three side by side, and plan the weekend.</p>
@@ -85,7 +85,7 @@ export default function Saved() {
 
       <section className="mt-8">
         {!favs.data ? <Spinner /> : favs.data.length ? (
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {favs.data.map((p) => {
               const on = pick.includes(p.slug);
               return (
@@ -110,7 +110,7 @@ export default function Saved() {
 
       <section className="mt-14">
         <h2 className="text-2xl font-bold">Trip plans</h2>
-        <div className="mt-5 grid grid-cols-[1fr_340px] items-start gap-6">
+        <div className="mt-5 grid grid-cols-1 lg:grid-cols-[1fr_340px] items-start gap-6">
           <div className="space-y-4">
             {(trips.data || []).map((t) => <TripCard key={t.id} trip={t} favorites={favs.data || []} onChange={trips.reload} />)}
             {trips.data && !trips.data.length && <div className="card p-10 text-center text-muted">No trips yet. Create one on the right.</div>}

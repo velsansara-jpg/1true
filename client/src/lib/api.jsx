@@ -53,9 +53,14 @@ export function AuthProvider({ children }) {
     store.set(TOKEN_KEY, token); store.set(USER_KEY, JSON.stringify(user)); setUser(user);
     return user;
   }, []);
+  const signup = useCallback(async (name, city) => {
+    const { token, user } = await api('/auth/signup', { method: 'POST', body: { name, city } });
+    store.set(TOKEN_KEY, token); store.set(USER_KEY, JSON.stringify(user)); setUser(user);
+    return user;
+  }, []);
   const logout = useCallback(() => { store.set(TOKEN_KEY, null); store.set(USER_KEY, null); setUser(null); }, []);
 
-  return <AuthCtx.Provider value={{ user, login, logout }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ user, login, signup, logout }}>{children}</AuthCtx.Provider>;
 }
 export const useAuth = () => useContext(AuthCtx);
 

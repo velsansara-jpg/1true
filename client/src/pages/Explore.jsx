@@ -25,18 +25,18 @@ export default function Explore() {
   const toggle = (arr, set, v) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
   return (
-    <div className="mx-auto max-w-[1440px] px-6 py-8">
-      <div className="mb-6 flex items-end justify-between gap-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Places to rest near Tashkent</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Places to rest near Tashkent</h1>
           <p className="mt-1 text-ink-soft">Sorted by trust score — calculated only from reviews of guests who checked in with a live QR.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative w-80">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-80">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input className="input !pl-10" placeholder="Search: Charvak, pool, hostel…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
-          <select className="input !w-52" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <select className="input sm:!w-52" value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="trust">Sort: Trust score</option>
             <option value="fresh">Sort: Most updates today</option>
             <option value="price">Sort: Price (low first)</option>
@@ -44,9 +44,9 @@ export default function Explore() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[220px_1fr_minmax(380px,0.85fr)] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr_minmax(380px,0.85fr)] gap-6">
         {/* filters */}
-        <aside className="space-y-6">
+        <aside className="hidden space-y-6 lg:block">
           <div className="flex items-center gap-2 text-sm font-semibold"><SlidersHorizontal size={16} /> Filters</div>
           <label className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-sm font-medium cursor-pointer">
             <span className="flex items-center gap-2"><BadgeCheck size={16} className="text-brand" /> Verified only</span>
@@ -85,12 +85,15 @@ export default function Explore() {
           <ErrorBox>{error}</ErrorBox>
           {loading && !data ? <Spinner /> : (
             <>
-              <div className="mb-3 text-sm text-muted">{places.length} place{places.length === 1 ? '' : 's'}</div>
+              <div className="mb-3 flex items-center justify-between text-sm text-muted">
+                <span>{places.length} place{places.length === 1 ? '' : 's'}</span>
+                <label className="flex items-center gap-2 lg:hidden"><input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={verifiedOnly} onChange={(e) => setVerifiedOnly(e.target.checked)} /> Verified only</label>
+              </div>
               <div className="space-y-3">
                 {places.map((p) => (
                   <Link key={p.slug} to={`/place/${p.slug}`} onMouseEnter={() => setHover(p.slug)} onMouseLeave={() => setHover(null)}
                     className={`card flex overflow-hidden transition-shadow hover:shadow-lg hover:shadow-ink/5 ${hover === p.slug ? 'border-brand' : ''} ${p.isVerified ? '' : 'opacity-90'}`}>
-                    <Cover hue={p.cover} type={p.type} className={`w-40 shrink-0 ${p.isVerified ? '' : 'grayscale-[60%]'}`} />
+                    <Cover hue={p.cover} type={p.type} className={`w-24 shrink-0 sm:w-40 ${p.isVerified ? '' : 'grayscale-[60%]'}`} />
                     <div className="flex min-w-0 flex-1 flex-col p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -125,7 +128,7 @@ export default function Explore() {
         </div>
 
         {/* map */}
-        <div className="sticky top-24 h-[calc(100vh-8rem)] overflow-hidden rounded-2xl border border-line">
+        <div className="sticky top-24 hidden h-[calc(100vh-8rem)] overflow-hidden rounded-2xl border border-line lg:block">
           <MapView places={places} activeSlug={hover} onSelect={(slug) => nav(`/place/${slug}`)} />
         </div>
       </div>

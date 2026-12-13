@@ -25,7 +25,7 @@ export function MedalsGrid({ medals, size = 84 }) {
         <h2 className="text-xl font-bold">Medals</h2>
         <span className="text-sm text-muted">{earned} of {medals.length} earned</span>
       </div>
-      <div className="grid grid-cols-5 gap-x-4 gap-y-6">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-x-4 gap-y-6">
         {medals.map((m) => (
           <div key={m.id} className="flex flex-col items-center text-center">
             <Medal medal={m} size={size} />

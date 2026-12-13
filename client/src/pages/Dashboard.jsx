@@ -64,7 +64,7 @@ function DealForm({ slug, onCreated }) {
       <div className="font-semibold">Create a deal for 1True guests</div>
       <input className="input" placeholder="Title, e.g. Free kids pool pass" value={f.title} onChange={set('title')} />
       <textarea className="input min-h-16" placeholder="Short description" value={f.description} onChange={set('description')} />
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         <label className="text-xs text-muted">Points cost<input type="number" min="0" className="input mt-1" value={f.pointsCost} onChange={set('pointsCost')} /></label>
         <label className="text-xs text-muted">Discount %<input type="number" min="0" max="90" className="input mt-1" placeholder="—" value={f.percentOff} onChange={set('percentOff')} /></label>
         <label className="text-xs text-muted">Valid days<input type="number" min="1" className="input mt-1" value={f.validDays} onChange={set('validDays')} /></label>
@@ -90,8 +90,8 @@ export default function Dashboard() {
   const title = user.role === 'hostel' ? 'Hostel dashboard' : 'Organizer dashboard';
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
-      <div className="mb-6 flex items-end justify-between">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="text-[15px] font-medium text-brand">{title}</div>
           <h1 className="mt-1 text-3xl font-bold tracking-tight">{s?.place.name || '…'}</h1>
@@ -105,25 +105,25 @@ export default function Dashboard() {
       </div>
 
       {places.data.length > 1 && (
-        <div className="mb-6 flex gap-2">
+        <div className="mb-6 flex gap-2 overflow-x-auto">
           {places.data.map((p) => (
             <button key={p.slug} onClick={() => { setSlug(p.slug); setTab('overview'); }}
-              className={`rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer ${p.slug === slug ? 'border-brand bg-surface text-brand ring-4 ring-brand/10' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>{p.name}</button>
+              className={`shrink-0 whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-semibold cursor-pointer ${p.slug === slug ? 'border-brand bg-surface text-brand ring-4 ring-brand/10' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>{p.name}</button>
           ))}
         </div>
       )}
 
       {!s ? <Spinner /> : (
         <>
-          <div className="mb-6 flex gap-1 rounded-xl border border-line bg-surface p-1">
+          <div className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1">
             {[['overview', 'Overview'], ['reviews', `Reviews · ${s.totals.verifiedReviews}`], ['deals', `Deals · ${s.deals.filter((d) => d.active).length}`], ['stats', 'Statistics']].map(([k, l]) => (
-              <button key={k} onClick={() => setTab(k)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold cursor-pointer ${tab === k ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-paper'}`}>{l}</button>
+              <button key={k} onClick={() => setTab(k)} className={`flex-1 shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold cursor-pointer ${tab === k ? 'bg-brand-soft text-brand' : 'text-ink-soft hover:bg-paper'}`}>{l}</button>
             ))}
           </div>
 
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                 <Kpi icon={ShieldCheck} label="Trust score" value={s.place.trustScore?.toFixed(1) ?? '—'} hint="from verified reviews" tone="bg-brand text-on-brand" />
                 <Kpi icon={BadgeCheck} label="Check-ins" value={s.totals.checkins30d} hint="last 30 days" />
                 <Kpi icon={Users} label="Unique guests" value={s.totals.guests30d} hint="last 30 days" />
@@ -150,7 +150,7 @@ export default function Dashboard() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div className="card p-6">
                   <div className="font-semibold">Latest reviews</div>
                   <div className="mt-3 divide-y divide-line">
@@ -184,7 +184,7 @@ export default function Dashboard() {
           )}
 
           {tab === 'deals' && (
-            <div className="grid grid-cols-[1fr_380px] gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
               <div className="space-y-3">
                 {s.deals.map((d) => (
                   <div key={d.id} className={`card flex items-center gap-4 p-5 ${d.active ? '' : 'opacity-60'}`}>
@@ -204,7 +204,7 @@ export default function Dashboard() {
           )}
 
           {tab === 'stats' && (
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="card p-6">
                 <div className="font-semibold">Busiest days of the week</div>
                 <div className="text-xs text-muted">All check-ins, by weekday</div>
@@ -249,7 +249,7 @@ export default function Dashboard() {
               </div>
               <div className="card p-6">
                 <div className="flex items-center gap-2 font-semibold"><ScanSearch size={18} className="text-brand" /> Protection from fake reviews</div>
-                <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="rounded-xl bg-paper p-4"><div className="text-2xl font-bold">{s.place.oldReviews}</div><div className="text-xs text-muted">old reviews imported from maps & Telegram</div></div>
                   <div className="rounded-xl bg-flag-soft p-4"><div className="text-2xl font-bold text-flag">{s.place.oldReviewsFlagged}</div><div className="text-xs text-rose-300/80">flagged by AI as suspicious</div></div>
                 </div>

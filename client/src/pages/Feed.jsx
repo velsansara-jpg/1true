@@ -45,7 +45,7 @@ export default function Feed() {
   const people = useApi(`/people?q=${encodeURIComponent(q)}`);
   if (feed.error) return <div className="mx-auto max-w-3xl px-6 py-16"><ErrorBox>{feed.error}</ErrorBox></div>;
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[1fr_360px] gap-8 px-6 py-10">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1fr_360px]">
       <section>
         <h1 className="text-4xl font-bold tracking-tight">Friends</h1>
         <p className="mt-1 text-ink-soft">Where the people you follow went this month, and what it was really like.</p>

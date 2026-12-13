@@ -35,11 +35,11 @@ export default function Compare() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Link to="/saved" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft size={15} /> Saved places</Link>
       <h1 className="text-4xl font-bold tracking-tight">Compare places</h1>
-      <div className="card mt-6 overflow-hidden">
-        <table className="w-full table-fixed text-sm">
+      <div className="card mt-6 overflow-x-auto">
+        <table className="w-full min-w-[720px] table-fixed text-sm">
           <thead>
             <tr>
               <th className="w-56 p-4" />

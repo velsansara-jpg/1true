@@ -4,6 +4,8 @@ export function applySchema(db) {
   // small migrations for databases created by an older version
   try { db.exec('ALTER TABLE places ADD COLUMN pass_percent INTEGER'); } catch { /* already there */ }
   try { db.exec('ALTER TABLE passes ADD COLUMN freeze_used INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
+  try { db.exec('ALTER TABLE passes ADD COLUMN visits_total INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
+  try { db.exec('ALTER TABLE visits ADD COLUMN pass_id INTEGER'); } catch { /* already there */ }
 }
 
 const SCHEMA = `

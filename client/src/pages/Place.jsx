@@ -30,7 +30,7 @@ function SaveActions({ place, onChange }) {
     setMsg(`Added to “${t.name}”`); setOpen(false); onChange();
   }
   return (
-    <div className="relative flex flex-col items-end gap-2">
+    <div className="relative flex flex-col items-start gap-2 lg:items-end">
       <div className="flex gap-2">
         <button onClick={fav} className={`btn-ghost ${place.isFavorite ? '!text-flag' : ''}`} aria-pressed={place.isFavorite}>
           <Heart size={16} className={place.isFavorite ? 'fill-current' : ''} /> {place.isFavorite ? 'Saved' : 'Save'}
@@ -38,7 +38,7 @@ function SaveActions({ place, onChange }) {
         <button onClick={openTrips} className="btn-ghost"><Plus size={16} /> Add to trip</button>
       </div>
       {open && (
-        <div className="absolute right-0 top-12 z-20 w-64 rounded-2xl border border-line bg-surface-2 p-2 shadow-2xl">
+        <div className="absolute left-0 top-12 z-20 w-64 lg:left-auto lg:right-0 rounded-2xl border border-line bg-surface-2 p-2 shadow-2xl">
           {(trips || []).map((t) => <button key={t.id} onClick={() => addTo(t)} className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-surface cursor-pointer">{t.name}</button>)}
           {trips && !trips.length && <p className="px-3 py-2 text-sm text-muted">No trips yet.</p>}
           <Link to="/saved" className="block rounded-xl px-3 py-2 text-sm font-semibold text-brand hover:bg-surface">Plan a new trip</Link>
@@ -58,7 +58,7 @@ function VisitBanner({ visit, demoMode, onChange, onReview, onLive }) {
   const unlocked = left <= 0;
   async function skip() { await api(`/visits/${visit.id}/skip-wait`, { method: 'POST' }); onChange(); }
   return (
-    <div className="card mb-6 flex items-center gap-5 border-brand/30 bg-brand-soft/60 p-5">
+    <div className="card mb-6 flex flex-wrap items-center gap-4 border-brand/30 bg-brand-soft/60 p-5 sm:gap-5">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand text-on-brand"><CheckCircle2 size={24} /></span>
       <div className="flex-1">
         <div className="font-semibold">Your visit is verified · checked in {timeAgo(visit.checkedInAt)}{visit.locationMode === 'demo' && <span className="chip ml-2 bg-amber-400/15 text-amber-300">demo location</span>}</div>
@@ -211,7 +211,7 @@ function LiveTab({ live, isVerified }) {
   if (!isVerified) return <div className="card p-10 text-center text-muted">This place is not connected to 1True, so nobody can share a verified status from here.</div>;
   if (!live.length) return <div className="card p-10 text-center text-muted">No updates in the last 24 hours. Be the first to check in!</div>;
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {live.map((l) => (
         <div key={l.id} className="card overflow-hidden">
           {l.photo && <div className="relative"><img src={asset(l.photo)} alt="" className="h-44 w-full object-cover" />{l.photo.startsWith('/scenes/') && <span className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">demo photo</span>}</div>}
@@ -267,7 +267,7 @@ function DealsTab({ deals, isVerified }) {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2 text-sm text-muted"><Info size={14} /> Deals come from the place itself. They are shown separately and never affect reviews or the trust score.</div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {deals.map((d) => (
           <div key={d.id} className="card flex gap-4 p-5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-points-soft text-points"><Gift size={20} /></span>
@@ -309,13 +309,13 @@ export default function Place() {
   const maxDist = Math.max(1, ...(p.ratingDistribution || []).map((d) => d.count));
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <Link to="/explore" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"><ArrowLeft size={15} /> All places</Link>
 
       {/* hero */}
       <div className="card mb-6 overflow-hidden">
-        <Cover hue={p.cover} type={p.type} className={`h-56 ${p.isVerified ? '' : 'grayscale-[60%]'}`} label="Illustration" />
-        <div className="flex items-start gap-6 p-6">
+        <Cover hue={p.cover} type={p.type} className={`h-36 sm:h-56 ${p.isVerified ? '' : 'grayscale-[60%]'}`} label="Illustration" />
+        <div className="flex flex-col items-start gap-6 p-5 sm:p-6 lg:flex-row">
           <div className="flex-1">
             <div className="flex items-center gap-2">
               {p.isVerified
@@ -337,7 +337,7 @@ export default function Place() {
               )}
             </div>
           </div>
-          <div className="flex flex-col items-end gap-3">
+          <div className="flex w-full flex-row flex-wrap items-center gap-3 lg:w-auto lg:flex-col lg:items-end">
             <TrustScore score={p.trustScore} size="lg" />
             {p.isVerified && <div className="text-right text-xs text-muted">{p.verifiedReviews} QR-verified reviews</div>}
             <div className="text-right text-sm">from <b>{fmtUZS(p.priceFrom)}</b></div>
@@ -352,12 +352,12 @@ export default function Place() {
 
       {p.myLastVisit && <VisitBanner visit={p.myLastVisit} demoMode={config.data?.demoMode} onChange={place.reload} onReview={() => setModal('review')} onLive={() => setModal('live')} />}
 
-      <div className="grid grid-cols-[1fr_320px] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
         <div>
-          <div className="mb-4 flex gap-1 rounded-xl border border-line bg-surface p-1">
+          <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1">
             {TABS.map(([k, label, n]) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors cursor-pointer ${tab === k ? (k === 'ai' ? 'bg-flag-soft text-flag' : 'bg-brand-soft text-brand') : 'text-ink-soft hover:bg-paper'}`}>
+                className={`flex flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors cursor-pointer ${tab === k ? (k === 'ai' ? 'bg-flag-soft text-flag' : 'bg-brand-soft text-brand') : 'text-ink-soft hover:bg-paper'}`}>
                 {k === 'live' && <span className="h-2 w-2 rounded-full bg-emerald-500" />}{label}{n != null && <span className="rounded-md bg-white/70 px-1.5 text-xs">{n}</span>}
               </button>
             ))}

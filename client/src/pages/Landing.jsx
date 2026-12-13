@@ -69,22 +69,22 @@ export default function Landing() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="glow absolute inset-0" aria-hidden />
-        <div className="relative mx-auto grid max-w-7xl grid-cols-[1fr_1fr] items-center gap-20 px-6 pb-24 pt-16">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-5 pb-20 pt-10 sm:px-6 lg:grid-cols-[1fr_1fr] lg:gap-20 lg:pb-24 lg:pt-16">
           <div>
             <p className="mb-6 text-[15px] font-semibold text-brand">Like 1Fit, but for weekends out of Tashkent</p>
-            <h1 className="text-[80px] font-extrabold leading-[0.93] tracking-[-0.04em]">Only real guests can review.</h1>
+            <h1 className="text-5xl font-extrabold leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-[80px] lg:leading-[0.93]">Only real guests can review.</h1>
             <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-ink-soft">
               Before a review appears on 1True, its author scanned a live code at reception, stood within 500 metres and stayed at least
               20 minutes. Collect medals, follow friends and save on weekends with 1True Pass.
             </p>
-            <div className="mt-9 flex items-center gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link to="/choose" className="btn-primary !px-6 !py-3.5 !text-base">Choose your profile <ArrowRight size={18} /></Link>
               <a href="#verified" className="btn-ghost !px-6 !py-3.5 !text-base">How a review is verified</a>
             </div>
           </div>
           <div className="relative">
-            <div className="pointer-events-none absolute -left-16 -top-10 rotate-[-14deg]" aria-hidden><Medal medal={{ id: 'h1', tier: 'gold', icon: 'scale', earned: true }} size={92} /></div>
-            <div className="pointer-events-none absolute -bottom-20 left-4 rotate-[12deg]" aria-hidden><Medal medal={{ id: 'h2', tier: 'turquoise', icon: 'wave', earned: true }} size={104} /></div>
+            <div className="pointer-events-none absolute -left-16 -top-10 hidden rotate-[-14deg] lg:block" aria-hidden><Medal medal={{ id: 'h1', tier: 'gold', icon: 'scale', earned: true }} size={92} /></div>
+            <div className="pointer-events-none absolute -bottom-20 left-4 hidden rotate-[12deg] lg:block" aria-hidden><Medal medal={{ id: 'h2', tier: 'turquoise', icon: 'wave', earned: true }} size={104} /></div>
             <HeroDemo />
           </div>
         </div>
@@ -92,24 +92,24 @@ export default function Landing() {
 
       {/* Problem */}
       <section className="border-y border-line bg-surface/50">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="grid grid-cols-[0.8fr_1.2fr] gap-16">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-16">
             <div>
-              <h2 className="text-4xl font-bold tracking-tight">Nodira’s last weekend</h2>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">A typical family weekend</h2>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-                Nodira is 36, a mother of two in Tashkent. She spent an evening in Instagram and Telegram groups choosing a resort.
-                Here is what the post promised and what the family found.
+                A family from Tashkent spends an evening in Instagram and Telegram groups choosing a resort.
+                Here is what the post promised and what they found when they arrived.
               </p>
               <p className="mt-4 text-ink-soft">Photos show the best day of the season. Reviews can be bought. Nobody shows today.</p>
             </div>
             <div className="overflow-hidden rounded-2xl border border-line">
-              <div className="grid grid-cols-[110px_1fr_1fr] bg-paper text-sm font-semibold text-muted">
+              <div className="grid grid-cols-[72px_1fr_1fr] bg-paper text-xs font-semibold text-muted sm:grid-cols-[110px_1fr_1fr] sm:text-sm">
                 <div className="px-5 py-3" />
                 <div className="px-5 py-3">The post promised</div>
                 <div className="px-5 py-3 text-flag">What they found</div>
               </div>
               {PROMISED.map(([k, a, b]) => (
-                <div key={k} className="grid grid-cols-[110px_1fr_1fr] border-t border-line text-[15px]">
+                <div key={k} className="grid grid-cols-[72px_1fr_1fr] border-t border-line text-[13px] sm:grid-cols-[110px_1fr_1fr] sm:text-[15px]">
                   <div className="px-5 py-4 font-semibold">{k}</div>
                   <div className="px-5 py-4 text-muted line-through decoration-muted/40">{a}</div>
                   <div className="px-5 py-4">{b}</div>
@@ -121,10 +121,10 @@ export default function Landing() {
       </section>
 
       {/* How verification works: a real sequence */}
-      <section id="verified" className="mx-auto max-w-7xl px-6 py-24">
-        <h2 className="max-w-2xl text-4xl font-bold tracking-tight">Four things happen before a review counts</h2>
-        <ol className="relative mt-14 grid grid-cols-4 gap-8">
-          <div className="absolute left-6 right-6 top-6 h-px bg-line" aria-hidden />
+      <section id="verified" className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
+        <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Four things happen before a review counts</h2>
+        <ol className="relative mt-14 grid grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="absolute left-6 right-6 top-6 hidden h-px bg-line lg:block" aria-hidden />
           {STEPS.map(([Icon, t, d], i) => (
             <li key={t} className="relative">
               <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface text-brand">
@@ -136,7 +136,7 @@ export default function Landing() {
             </li>
           ))}
         </ol>
-        <div className="mt-16 grid grid-cols-2 gap-16 border-t border-line pt-10">
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-16 border-t border-line pt-10">
           <div className="flex gap-4">
             <ScanSearch className="mt-1 shrink-0 text-flag" size={22} />
             <div>
@@ -156,9 +156,9 @@ export default function Landing() {
 
       {/* Today on site */}
       <section className="border-y border-line bg-night text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-[0.9fr_1.1fr] items-center gap-16 px-6 py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] items-center gap-16 px-5 py-16 sm:px-6 sm:py-24">
           <div>
-            <h2 className="text-5xl font-bold tracking-tight">Today on site</h2>
+            <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Today on site</h2>
             <p className="mt-5 text-lg leading-relaxed text-white/75">
               Fresh photos and a quick status from guests who checked in today: how crowded it is, the water, the road.
               Anything older than 24 hours disappears, so you see this morning, not last summer.
@@ -169,7 +169,7 @@ export default function Landing() {
               <li className="flex gap-3"><MapPin size={20} className="shrink-0 text-[#3DD6E6]" /> Water, pool and road at a glance</li>
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[['pool', 'Quiet', 'bg-emerald-400', 'pool water warm', '40 min ago'], ['crowd', 'Busy', 'bg-rose-400', 'traffic near Gazalkent', '2 h ago'], ['mountain', 'Moderate', 'bg-amber-400', 'trail dry', '5 h ago'], ['lake', 'Quiet', 'bg-emerald-400', 'lake water cold', '9 h ago']].map(([img, crowd, dot, note, t]) => (
               <figure key={img} className="overflow-hidden rounded-2xl bg-white/[0.06] ring-1 ring-white/10">
                 <img src={asset(`/scenes/${img}.svg`)} alt="" className="h-36 w-full object-cover" />
@@ -184,10 +184,10 @@ export default function Landing() {
       </section>
 
       {/* Medals and friends */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="grid grid-cols-[0.9fr_1.1fr] items-center gap-16">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
+        <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] items-center gap-16">
           <div>
-            <h2 className="text-5xl font-bold tracking-tight">Go out with friends, collect medals</h2>
+            <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Go out with friends, collect medals</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">
               Every verified visit moves you up a level, from Newcomer to Legend of Chatkal. Follow friends to see where they went this weekend, and compete on the monthly leaderboard.
             </p>
@@ -196,7 +196,7 @@ export default function Landing() {
               <li className="flex gap-3"><Users size={20} className="shrink-0 text-brand" /> A feed of friends’ verified check-ins, reviews and today’s photos</li>
             </ul>
           </div>
-          <div className="card glow grid grid-cols-4 gap-x-4 gap-y-8 p-8">
+          <div className="card glow grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 p-8">
             {[
               ['First step', 'bronze', 'flag'], ['Explorer', 'silver', 'compass'], ['Honest critic', 'gold', 'scale'], ['Today reporter', 'turquoise', 'camera'],
               ['Charvak lover', 'turquoise', 'wave'], ['Mountain soul', 'silver', 'peak'], ['Weekend warrior', 'gold', 'sun'], ['Trusted voice', 'gold', 'shield'],
@@ -212,20 +212,20 @@ export default function Landing() {
 
       {/* Pass */}
       <section className="border-y border-line bg-surface/60">
-        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_1fr] items-center gap-16 px-6 py-24">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-[1fr_1fr] items-center gap-16 px-5 py-16 sm:px-6 sm:py-24">
           <div className="grid grid-cols-2 gap-4">
-            {[['30', '#5B8CFF', '#3DD6E6', 'No freeze days'], ['90', '#C6F36B', '#3DD68C', '15 freeze days'], ['180', '#7CF0B5', '#FF8FB1', '30 freeze days'], ['365', '#8F86FF', '#4C6BFF', '45 freeze days']].map(([d, a, b, f], i) => (
-              <div key={d} className={`rounded-3xl p-6 text-[#08121a] ${i % 2 ? 'translate-y-8' : ''}`} style={{ background: `linear-gradient(140deg, ${a}, ${b})` }}>
-                <div className="font-display text-6xl font-extrabold leading-none">{d}</div>
-                <div className="font-display text-xl font-bold">days</div>
+            {[['4', '#5B8CFF', '#3DD6E6', 'Valid 60 days'], ['8', '#C6F36B', '#3DD68C', 'Valid 90 days'], ['16', '#7CF0B5', '#FF8FB1', 'Valid 180 days'], ['30', '#8F86FF', '#4C6BFF', 'Valid 365 days']].map(([d, a, b, f], i) => (
+              <div key={d} className={`rounded-3xl p-5 text-[#08121a] sm:p-6 ${i % 2 ? 'translate-y-6 sm:translate-y-8' : ''}`} style={{ background: `linear-gradient(140deg, ${a}, ${b})` }}>
+                <div className="font-display text-5xl font-extrabold leading-none sm:text-6xl">{d}</div>
+                <div className="font-display text-xl font-bold">visits</div>
                 <div className="mt-6 text-sm font-semibold opacity-75">{f}</div>
               </div>
             ))}
           </div>
           <div>
-            <h2 className="text-5xl font-bold tracking-tight">1True Pass: member prices every weekend</h2>
+            <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">1True Pass: a pack of visits with member prices</h2>
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">
-              10–15% off at every verified partner place, double points for “Today on site” and freeze days for when you’re away. 1True stays free; the Pass never touches reviews or the trust score.
+              Buy 4, 8, 16 or 30 visits. Every check-in at a verified partner place uses one visit and gives 10–15% off there, whenever you go. Plus double points for “Today on site”. 1True stays free; the Pass never touches reviews or the trust score.
             </p>
             <Link to="/choose" className="btn-primary mt-8 !px-6 !py-3.5 !text-base">See Pass plans <ArrowRight size={18} /></Link>
           </div>
@@ -233,10 +233,10 @@ export default function Landing() {
       </section>
 
       {/* Two sides */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <h2 className="max-w-3xl text-4xl font-bold tracking-tight">Useful for families, fair to honest places</h2>
-        <div className="mt-12 grid grid-cols-2 divide-x divide-line">
-          <div className="pr-14">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
+        <h2 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">Useful for families, fair to honest places</h2>
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-line">
+          <div className="lg:pr-14">
             <Users className="text-brand" />
             <h3 className="mt-4 text-xl font-semibold">Travellers</h3>
             <ul className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">
@@ -246,7 +246,7 @@ export default function Landing() {
               <li>See which old reviews look fake, and why.</li>
             </ul>
           </div>
-          <div className="pl-14">
+          <div className="lg:pl-14">
             <Building2 className="text-brand" />
             <h3 className="mt-4 text-xl font-semibold">Organizers and hostels</h3>
             <ul className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-soft">
@@ -261,9 +261,9 @@ export default function Landing() {
 
       {/* Money */}
       <section className="border-y border-line bg-surface/50">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <h2 className="max-w-3xl text-4xl font-bold tracking-tight">Free for travellers. Places pay for tools, never for ratings.</h2>
-          <div className="mt-12 grid grid-cols-3 gap-14">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
+          <h2 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">Free for travellers. Places pay for tools, never for ratings.</h2>
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-14">
             <div>
               <div className="font-display text-3xl font-bold">Free</div>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">for travellers: search, reviews, today’s status, medals and friends. 1True Pass from 49 000 UZS is optional.</p>
@@ -281,9 +281,9 @@ export default function Landing() {
       </section>
 
       {/* Plan: a timeline */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <h2 className="text-4xl font-bold tracking-tight">Start where families already go</h2>
-        <div className="relative mt-12 grid grid-cols-3 gap-10">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Start where families already go</h2>
+        <div className="relative mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
           <div className="absolute left-0 right-0 top-[7px] h-0.5 bg-gradient-to-r from-brand via-brand/40 to-line" aria-hidden />
           {[
             ['Launch', '20 places in Bostanliq district, around Charvak and Chimgan, each with a kiosk at reception.'],
@@ -301,10 +301,10 @@ export default function Landing() {
 
       {/* CTA */}
       <section className="mx-auto max-w-7xl px-6 pb-24">
-        <div className="flex items-center justify-between gap-8 rounded-3xl px-12 py-12 text-[#08121a]" style={{ background: 'linear-gradient(120deg, #7FF0FA 0%, #3DD6E6 45%, #8F86FF 100%)' }}>
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl px-7 py-9 text-[#08121a] sm:flex-row sm:items-center sm:px-12 sm:py-12" style={{ background: 'linear-gradient(120deg, #7FF0FA 0%, #3DD6E6 45%, #8F86FF 100%)' }}>
           <div>
-            <h2 className="text-3xl font-bold">See 1True as Nodira, a resort or a hostel</h2>
-            <p className="mt-2 text-[#08121a]/75">Pick a profile to open the demo.</p>
+            <h2 className="text-3xl font-bold">Make your profile in 10 seconds</h2>
+            <p className="mt-2 text-[#08121a]/75">Travellers, resorts and hostels: pick yours and start.</p>
           </div>
           <Link to="/choose" className="btn !bg-night !px-6 !py-3.5 !text-base !text-white hover:opacity-90">Choose your profile <ArrowRight size={18} /></Link>
         </div>

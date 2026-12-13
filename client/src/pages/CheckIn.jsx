@@ -14,7 +14,7 @@ function CodeInput({ value, onChange }) {
         className="absolute inset-0 opacity-0" aria-label="6-digit code" />
       <div className="flex gap-2">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className={`flex h-16 w-14 items-center justify-center rounded-xl border-2 bg-surface font-display text-3xl font-bold ${i === value.length ? 'border-brand' : 'border-line'} ${i === 2 ? 'mr-3' : ''}`}>
+          <div key={i} className={`flex h-14 w-11 items-center justify-center rounded-xl border-2 bg-surface font-display text-2xl font-bold sm:h-16 sm:w-14 sm:text-3xl ${i === value.length ? 'border-brand' : 'border-line'} ${i === 2 ? 'mr-2 sm:mr-3' : ''}`}>
             {value[i] || ''}
           </div>
         ))}
@@ -67,6 +67,11 @@ export default function CheckIn() {
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand text-on-brand animate-pop"><CheckCircle2 size={40} /></div>
         <h1 className="mt-6 text-3xl font-bold">Visit verified!</h1>
         <p className="mt-2 text-ink-soft">Welcome to <b>{done.place.name}</b>. <span className="font-semibold text-points">+{done.pointsAdded} points</span> for checking in.</p>
+        {done.passUsed && (
+          <div className="mx-auto mt-4 w-fit rounded-2xl bg-points-soft px-4 py-2.5 text-sm text-points">
+            <b>1True Pass:</b> 1 visit used, −{done.passUsed.percent}% here. {done.passUsed.visitsLeft} of {done.passUsed.visitsTotal} visits left.
+          </div>
+        )}
         <div className="card mt-8 p-6">
           {left > 0 ? (
             <>
@@ -88,8 +93,8 @@ export default function CheckIn() {
 
   const canSubmit = slug && code.length === 6 && (demo || loc) && !busy;
   return (
-    <div className="mx-auto grid max-w-5xl grid-cols-[1fr_340px] gap-8 px-6 py-12">
-      <form onSubmit={submit} className="card p-8">
+    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[1fr_340px]">
+      <form onSubmit={submit} className="card p-5 sm:p-8">
         <h1 className="text-2xl font-bold">Check in at a place</h1>
         <p className="mt-1 text-ink-soft">Enter the 6-digit code from the screen at reception. It changes every 5 seconds.</p>
 

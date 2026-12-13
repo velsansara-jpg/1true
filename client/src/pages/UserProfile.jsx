@@ -13,13 +13,13 @@ export default function UserProfile() {
   if (error) return <div className="mx-auto max-w-3xl px-6 py-16"><ErrorBox>{error}</ErrorBox></div>;
   if (!u) return <Spinner />;
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="card glow flex items-center gap-6 p-7">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="card glow flex flex-wrap items-center gap-6 p-5 sm:p-7">
         <Avatar name={u.name} color={u.avatarColor} size={88} />
         <div className="flex-1">
           <h1 className="text-3xl font-bold">{u.name}</h1>
           <div className="mt-1 text-ink-soft">{u.city}, on 1True since {fmtDate(u.memberSince)}</div>
-          <div className="mt-4 flex gap-6 text-sm">
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <span><b className="text-lg text-ink">{u.followers}</b> <span className="text-muted">followers</span></span>
             <span><b className="text-lg text-ink">{u.following}</b> <span className="text-muted">following</span></span>
             <span><b className="text-lg text-ink">{u.visits}</b> <span className="text-muted">verified visits</span></span>
@@ -31,7 +31,7 @@ export default function UserProfile() {
       </div>
       <div className="mt-4 card p-5"><LevelBar level={u.level} /></div>
 
-      <div className="mt-8 grid grid-cols-[1fr_360px] gap-8">
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8">
         <div className="space-y-8">
           <div className="card p-6"><MedalsGrid medals={u.medals} size={76} /></div>
           <section>

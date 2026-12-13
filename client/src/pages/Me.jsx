@@ -11,9 +11,9 @@ export default function Me() {
   if (!me) return <Spinner />;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="grid grid-cols-[1fr_380px] gap-6">
-        <div className="card glow p-7">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+        <div className="card glow p-5 sm:p-7">
           <div className="flex items-center gap-6">
             <Avatar name={me.name} color={me.avatarColor} size={84} />
             <div className="flex-1">
@@ -26,7 +26,7 @@ export default function Me() {
             </div>
           </div>
           <div className="mt-6"><LevelBar level={me.level} /></div>
-          <div className="mt-6 grid grid-cols-4 gap-3">
+          <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               [Coins, me.points, 'Points', 'text-points bg-points-soft'],
               [BadgeCheck, me.visits.length, 'Verified visits', 'text-brand bg-brand-soft'],
@@ -46,9 +46,9 @@ export default function Me() {
           {me.pass ? (
             <Link to="/pass" className="relative overflow-hidden rounded-3xl p-6 text-[#08121a]" style={{ background: `linear-gradient(135deg, ${me.pass.colors[0]} 0%, ${me.pass.colors[1]} 100%)` }}>
               <div className="font-display text-sm font-bold opacity-80">My 1True Pass</div>
-              <div className="mt-1 font-display text-3xl font-extrabold">{me.pass.planTitle}</div>
-              <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#08121a]/20"><div className="h-full rounded-full bg-[#08121a]" style={{ width: `${(me.pass.daysLeft / me.pass.daysTotal) * 100}%` }} /></div>
-              <div className="mt-2 text-sm font-medium opacity-80">{me.pass.daysLeft} days left</div>
+              <div className="mt-1 font-display text-3xl font-extrabold">{me.pass.visitsLeft} of {me.pass.visitsTotal} visits left</div>
+              <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#08121a]/20"><div className="h-full rounded-full bg-[#08121a]" style={{ width: `${(me.pass.visitsLeft / me.pass.visitsTotal) * 100}%` }} /></div>
+              <div className="mt-2 text-sm font-medium opacity-80">{me.pass.planTitle}, valid {me.pass.daysLeft} more days</div>
             </Link>
           ) : (
             <Link to="/pass" className="card flex items-center gap-4 p-5 transition-colors hover:border-brand/50">
@@ -67,9 +67,9 @@ export default function Me() {
         </div>
       </div>
 
-      <div className="card mt-6 p-7"><MedalsGrid medals={me.medals} /></div>
+      <div className="card mt-6 p-5 sm:p-7"><MedalsGrid medals={me.medals} /></div>
 
-      <div className="mt-8 grid grid-cols-[1fr_380px] gap-6">
+      <div className="mt-8 grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
         <section>
           <h2 className="mb-3 text-xl font-bold">Visit history</h2>
           <div className="space-y-3">
@@ -77,7 +77,7 @@ export default function Me() {
               const left = new Date(v.unlockAt).getTime() - Date.now();
               const fresh = Date.now() - new Date(v.checkedInAt).getTime() < 24 * 3600e3;
               return (
-                <Link key={v.id} to={`/place/${v.place.slug}`} className="card flex items-center gap-4 p-4 transition-colors hover:border-brand/40">
+                <Link key={v.id} to={`/place/${v.place.slug}`} className="card flex flex-wrap items-center gap-4 p-4 transition-colors hover:border-brand/40">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand"><MapPin size={20} /></span>
                   <div className="flex-1">
                     <div className="font-semibold">{v.place.name}</div>

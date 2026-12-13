@@ -120,19 +120,29 @@ export function leaderboardFor(db, userId) {
 }
 
 // ---------- 1True Pass ----------
+// 1True Pass is a pack of VISITS (not days in a row): every verified check-in at a partner place uses one visit
+// and gives the member discount. A pack stays valid for a while so that it can't be kept forever.
 export const PASS_PLANS = [
-  { id: 'month', title: '30 days', days: 30, price: 49000, freeze: 0, colors: ['#5B8CFF', '#3DD6E6'] },
-  { id: 'season', title: '90 days', days: 90, price: 129000, freeze: 15, colors: ['#C6F36B', '#3DD68C'], note: 'Save 12%' },
-  { id: 'half', title: '180 days', days: 180, price: 229000, freeze: 30, colors: ['#7CF0B5', '#FF8FB1'], note: 'Save 22%' },
-  { id: 'year', title: '365 days', days: 365, price: 399000, freeze: 45, colors: ['#8F86FF', '#4C6BFF'], note: 'Save 32%' },
+  { id: 'v4', title: '4 visits', visits: 4, days: 60, price: 79000, colors: ['#5B8CFF', '#3DD6E6'] },
+  { id: 'v8', title: '8 visits', visits: 8, days: 90, price: 139000, colors: ['#C6F36B', '#3DD68C'], note: 'Save 12%' },
+  { id: 'v16', title: '16 visits', visits: 16, days: 180, price: 249000, colors: ['#7CF0B5', '#FF8FB1'], note: 'Save 21%' },
+  { id: 'v30', title: '30 visits', visits: 30, days: 365, price: 399000, colors: ['#8F86FF', '#4C6BFF'], note: 'Save 33%' },
 ];
 export function passFor(db, userId) {
-  const p = db.prepare('SELECT * FROM passes WHERE user_id = ? AND cancelled_at IS NULL AND expires_at > ? ORDER BY expires_at DESC LIMIT 1').get(userId, nowIso());
-  if (!p) return null;
-  const plan = PASS_PLANS.find((x) => x.id === p.plan);
-  const left = Math.max(0, Math.ceil((new Date(p.expires_at) - Date.now()) / DAY));
-  return { id: p.id, plan: p.plan, planTitle: plan.title, price: p.price, startedAt: p.started_at, expiresAt: p.expires_at,
-    daysLeft: left, daysTotal: plan.days + (p.freeze_used || 0), freezeTotal: plan.freeze, freezeLeft: plan.freeze - (p.freeze_used || 0), colors: plan.colors };
+  const rows = db.prepare('SELECT * FROM passes WHERE user_id = ? AND cancelled_at IS NULL AND expires_at > ? ORDER BY started_at DESC').all(userId, nowIso());
+  for (const p of rows) {
+    const plan = PASS_PLANS.find((x) => x.id === p.plan);
+    if (!plan) continue; // a pass from an older demo version
+    const used = db.prepare('SELECT COUNT(*) AS n FROM visits WHERE pass_id = ?').get(p.id).n;
+    const total = p.visits_total || plan.visits;
+    if (used >= total) continue;
+    const history = db.prepare(`SELECT v.checked_in_at, pl.name, pl.slug, pl.pass_percent FROM visits v JOIN places pl ON pl.id = v.place_id WHERE v.pass_id = ? ORDER BY v.checked_in_at DESC`).all(p.id)
+      .map((h) => ({ at: h.checked_in_at, place: h.name, slug: h.slug, percent: h.pass_percent }));
+    const daysLeft = Math.max(0, Math.ceil((new Date(p.expires_at) - Date.now()) / DAY));
+    return { id: p.id, plan: p.plan, planTitle: plan.title, price: p.price, startedAt: p.started_at, expiresAt: p.expires_at,
+      visitsTotal: total, visitsUsed: used, visitsLeft: total - used, daysLeft, colors: plan.colors, history };
+  }
+  return null;
 }
 
 // ---------- demo data for these features ----------

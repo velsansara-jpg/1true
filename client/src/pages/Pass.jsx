@@ -6,15 +6,8 @@ import { fmtDate, fmtUZS, TYPE_LABEL } from '../lib/format';
 import { ErrorBox, Spinner, TrustScore } from '../components/ui';
 import Cover from '../components/Cover';
 
-function PassCard({ pass, onFreeze }) {
-  const pct = pass.daysLeft / pass.daysTotal;
+function PassCard({ pass }) {
   const [a, b] = pass.colors;
-  const [days, setDays] = useState(7);
-  const [err, setErr] = useState(null);
-  async function freeze() {
-    setErr(null);
-    try { await api('/pass/freeze', { method: 'POST', body: { days } }); onFreeze(); } catch (e) { setErr(e.message); }
-  }
   return (
     <div className="space-y-4">
       <div className="relative overflow-hidden rounded-3xl p-7 text-[#08121a] shadow-[0_30px_60px_-30px_rgba(61,214,230,0.6)]" style={{ background: `linear-gradient(135deg, ${a} 0%, ${b} 100%)` }}>
@@ -24,24 +17,30 @@ function PassCard({ pass, onFreeze }) {
         <div className="relative flex items-start justify-between">
           <div>
             <div className="font-display text-sm font-bold opacity-75">My 1True Pass</div>
-            <div className="mt-1 font-display text-6xl font-extrabold leading-none tracking-tight">{pass.daysLeft}<span className="ml-2 text-2xl">days left</span></div>
+            <div className="mt-1 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">{pass.visitsLeft}<span className="ml-2 text-xl sm:text-2xl">of {pass.visitsTotal} visits left</span></div>
           </div>
           <span className="rounded-full bg-[#08121a] px-3 py-1 text-xs font-bold text-white">{pass.planTitle}</span>
         </div>
-        <div className="relative mt-8 h-2 overflow-hidden rounded-full bg-[#08121a]/20"><div className="h-full rounded-full bg-[#08121a]" style={{ width: `${pct * 100}%` }} /></div>
-        <div className="relative mt-3 flex justify-between text-sm font-semibold opacity-75"><span>Since {fmtDate(pass.startedAt)}</span><span>Until {fmtDate(pass.expiresAt)}</span></div>
+        <div className="relative mt-8 flex gap-1.5" aria-label={`${pass.visitsUsed} of ${pass.visitsTotal} visits used`}>
+          {Array.from({ length: pass.visitsTotal }).map((_, i) => (
+            <span key={i} className={`h-2.5 flex-1 rounded-full ${i < pass.visitsUsed ? 'bg-[#08121a]/20' : 'bg-[#08121a]'}`} />
+          ))}
+        </div>
+        <div className="relative mt-3 flex justify-between text-sm font-semibold opacity-75"><span>{pass.visitsUsed} used</span><span>Valid until {fmtDate(pass.expiresAt)}</span></div>
       </div>
       <div className="card p-5">
-        <div className="flex items-center justify-between">
-          <div><div className="font-semibold">Freeze days</div><div className="text-sm text-muted">{pass.freezeTotal ? `${pass.freezeLeft} of ${pass.freezeTotal} left. Pause the Pass if you’re ill or away; the end date moves later.` : 'This plan has no freeze days.'}</div></div>
-          {pass.freezeLeft > 0 && (
-            <div className="flex items-center gap-2">
-              <input type="number" min="1" max={pass.freezeLeft} value={days} onChange={(e) => setDays(e.target.value)} className="input !w-20" aria-label="Days to freeze" />
-              <button onClick={freeze} className="btn-ghost">Freeze</button>
-            </div>
-          )}
-        </div>
-        <ErrorBox>{err}</ErrorBox>
+        <div className="font-semibold">How visits are counted</div>
+        <p className="mt-1 text-sm text-muted">Each check-in with the live code at a partner place uses 1 visit and gives you the member discount there. Days in between don’t matter.</p>
+        {pass.history.length > 0 && (
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {pass.history.map((h) => (
+              <li key={h.at} className="flex items-center justify-between py-2.5">
+                <Link to={`/place/${h.slug}`} className="font-medium hover:text-brand">{h.place}</Link>
+                <span className="text-muted">−{h.percent}%, {fmtDate(h.at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -49,7 +48,7 @@ function PassCard({ pass, onFreeze }) {
 
 export default function Pass() {
   const { data, error, reload } = useApi('/pass');
-  const [plan, setPlan] = useState('season');
+  const [plan, setPlan] = useState('v8');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   if (error) return <div className="mx-auto max-w-3xl px-6 py-16"><ErrorBox>{error}</ErrorBox></div>;
@@ -63,15 +62,15 @@ export default function Pass() {
   const best = Math.max(...data.partners.map((p) => p.passPercent || 0));
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
-      <div className="grid grid-cols-[1fr_1fr] items-start gap-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] items-start gap-10">
         <div>
-          <h1 className="text-5xl font-extrabold tracking-tight">One pass for every weekend</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">Visits, not days in a row</h1>
           <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-soft">
-            Member prices at {data.partners.length} verified places around Charvak and Chimgan, up to {best}% off. 1True stays free; the Pass is an extra for families who go out often.
+            A pack of visits with member prices at {data.partners.length} verified places around Charvak and Chimgan, up to {best}% off. Every check-in uses one visit, whenever you go. 1True stays free; the Pass is an extra for families who go out often.
           </p>
           <ul className="mt-6 space-y-3 text-ink-soft">
-            <li className="flex gap-3"><BadgePercent size={20} className="shrink-0 text-brand" /> Member discount at every partner place, shown at reception with your profile</li>
+            <li className="flex gap-3"><BadgePercent size={20} className="shrink-0 text-brand" /> One check-in at a partner place = one visit and the member discount</li>
             <li className="flex gap-3"><Sparkles size={20} className="shrink-0 text-brand" /> Double points for “Today on site” reports</li>
             <li className="flex gap-3"><ShieldCheck size={20} className="shrink-0 text-brand" /> Never touches reviews: the same rules and the same trust score for everyone</li>
           </ul>
@@ -79,7 +78,7 @@ export default function Pass() {
 
         {data.pass ? (
           <div className="space-y-4">
-            <PassCard pass={data.pass} onFreeze={reload} />
+            <PassCard pass={data.pass} />
             <div className="card flex items-center justify-between p-5 text-sm">
               <span className="text-ink-soft">Paid {fmtUZS(data.pass.price)} for {data.pass.planTitle}</span>
               <button onClick={cancel} className="font-semibold text-flag cursor-pointer">Cancel Pass</button>
@@ -96,16 +95,16 @@ export default function Pass() {
                     className={`relative overflow-hidden rounded-2xl p-4 text-left text-[#08121a] transition-transform cursor-pointer ${on ? 'scale-[1.02] ring-4 ring-white/80' : 'opacity-85 hover:opacity-100'}`}
                     style={{ background: `linear-gradient(140deg, ${p.colors[0]} 0%, ${p.colors[1]} 100%)` }}>
                     {p.note && <span className="absolute right-3 top-3 rounded-full bg-[#08121a] px-2 py-0.5 text-[11px] font-bold text-white">{p.note}</span>}
-                    <div className="font-display text-5xl font-extrabold leading-none">{p.days}</div>
-                    <div className="font-display text-lg font-bold">days</div>
-                    <div className="mt-3 text-xs font-semibold opacity-75">{p.freeze ? `${p.freeze} freeze days` : 'No freeze days'}</div>
+                    <div className="font-display text-5xl font-extrabold leading-none">{p.visits}</div>
+                    <div className="font-display text-lg font-bold">visits</div>
+                    <div className="mt-3 text-xs font-semibold opacity-75">Valid {p.days} days · {fmtUZS(Math.round(p.price / p.visits))} a visit</div>
                     <div className="mt-1 font-display text-lg font-bold">{fmtUZS(p.price)}</div>
                   </button>
                 );
               })}
             </div>
             <ErrorBox>{err}</ErrorBox>
-            <button onClick={activate} disabled={busy} className="btn-primary mt-5 w-full !py-3 !text-base">Activate {data.plans.find((p) => p.id === plan)?.title} Pass</button>
+            <button onClick={activate} disabled={busy} className="btn-primary mt-5 w-full !py-3 !text-base">Activate the {data.plans.find((p) => p.id === plan)?.title} Pass</button>
             {data.demo && <p className="mt-3 flex items-center gap-2 text-xs text-muted"><Info size={13} /> Demo: no payment is taken. In the product this opens Payme or Click.</p>}
           </div>
         )}
@@ -113,7 +112,7 @@ export default function Pass() {
 
       <section className="mt-16">
         <h2 className="text-2xl font-bold">Partner places</h2>
-        <div className="mt-5 grid grid-cols-3 gap-4">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.partners.map((p) => (
             <Link key={p.slug} to={`/place/${p.slug}`} className="card group overflow-hidden transition-colors hover:border-brand/50">
               <div className="relative">

@@ -38,7 +38,7 @@ export default function Kiosk() {
 
   return (
     <div className="flex min-h-screen flex-col bg-night text-white" style={{ minWidth: 0 }}>
-      <div className="flex items-center justify-between px-10 py-6">
+      <div className="flex items-center justify-between px-6 py-6 lg:px-10">
         <Logo light />
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">Demo</span>
@@ -46,19 +46,19 @@ export default function Kiosk() {
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center gap-20 px-10 pb-10">
+      <div className="flex flex-1 flex-col items-center justify-center gap-10 px-6 pb-10 lg:flex-row lg:gap-20 lg:px-10">
         <div className="relative rounded-[32px] bg-surface p-6 shadow-2xl shadow-black/40">
-          {data ? <img key={data.window} src={data.qr} alt="Check-in QR code" className="h-[min(56vh,520px)] w-[min(56vh,520px)] animate-pop" /> : <div className="h-[min(56vh,520px)] w-[min(56vh,520px)]" />}
+          {data ? <img key={data.window} src={data.qr} alt="Check-in QR code" className="h-[min(56vh,520px,80vw)] w-[min(56vh,520px,80vw)] animate-pop" /> : <div className="h-[min(56vh,520px,80vw)] w-[min(56vh,520px,80vw)]" />}
           {offline && <div className="absolute inset-0 flex items-center justify-center rounded-[32px] bg-white/90 text-ink"><WifiOff className="mr-2" /> Reconnecting…</div>}
         </div>
 
         <div className="max-w-lg">
           <div className="text-lg font-medium text-[#7fd3dd]">Check in to review this place</div>
-          <h1 className="mt-3 text-5xl font-bold leading-tight">{data?.place.name || '…'}</h1>
+          <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-5xl">{data?.place.name || '…'}</h1>
           <p className="mt-2 text-xl text-white/60">{data?.place.area}</p>
 
           <div className="mt-10 text-sm font-medium text-white/50">Or enter this code in 1True</div>
-          <div key={data?.window} className="mt-2 font-display text-[104px] font-bold leading-none tracking-[0.06em] tabular-nums animate-pop">
+          <div key={data?.window} className="mt-2 font-display text-6xl font-bold leading-none sm:text-[104px] tracking-[0.06em] tabular-nums animate-pop">
             {data ? `${data.code.slice(0, 3)} ${data.code.slice(3)}` : '––– –––'}
           </div>
           <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-white/10">

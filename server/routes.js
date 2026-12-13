@@ -112,6 +112,18 @@ export function createApi(db, env) {
     return { token, user: { id: u.id, name: u.name, role: u.role, avatarColor: u.avatar_color } };
   }));
 
+  // Anyone can make their own traveller profile (no password in this prototype; the session lives in the browser).
+  app.post('/api/auth/signup', wrap((req) => {
+    const name = String(req.body?.name || '').trim().replace(/\s+/g, ' ');
+    const city = String(req.body?.city || '').trim().slice(0, 40) || 'Tashkent';
+    if (name.length < 2 || name.length > 40) throw new HttpError(400, 'Write your name (2–40 letters).');
+    const hue = Math.floor(Math.random() * 360);
+    const id = run('INSERT INTO users (name, role, city, avatar_color, created_at, is_demo_login) VALUES (?,?,?,?,?,0)', name, 'visitor', city, `hsl(${hue} 55% 45%)`, nowIso()).lastInsertRowid;
+    const token = randomHex(24);
+    run('INSERT INTO sessions (token, user_id, created_at) VALUES (?,?,?)', token, id, nowIso());
+    return { token, user: { id: Number(id), name, role: 'visitor', avatarColor: `hsl(${hue} 55% 45%)` } };
+  }));
+
   app.get('/api/places', wrap((req) => {
     const { q = '', type = '', area = '', verifiedOnly = '', amenity = '', sort = 'trust' } = req.query;
     let list = all('SELECT * FROM places').map(publicPlace);
@@ -212,9 +224,11 @@ export function createApi(db, env) {
     if (recent) throw new HttpError(400, 'You already checked in here today.');
 
     const t = nowIso();
-    const vid = run('INSERT INTO visits (user_id, place_id, checked_in_at, lat, lng, distance_m, location_mode) VALUES (?,?,?,?,?,?,?)', user.id, p.id, t, useLat, useLng, d, mode).lastInsertRowid;
+    const pass = p.pass_percent ? passFor(db, user.id) : null; // a partner place uses one visit of the 1True Pass
+    const vid = run('INSERT INTO visits (user_id, place_id, checked_in_at, lat, lng, distance_m, location_mode, pass_id) VALUES (?,?,?,?,?,?,?,?)', user.id, p.id, t, useLat, useLng, d, mode, pass ? pass.id : null).lastInsertRowid;
     run('INSERT INTO points_log (user_id, amount, reason, place_id, visit_id, created_at) VALUES (?,?,?,?,?,?)', user.id, RULES.POINTS_CHECKIN, 'Check-in', p.id, vid, t);
-    return { visit: visitState(one('SELECT * FROM visits WHERE id = ?', vid)), place: { slug: p.slug, name: p.name }, pointsAdded: RULES.POINTS_CHECKIN };
+    return { visit: visitState(one('SELECT * FROM visits WHERE id = ?', vid)), place: { slug: p.slug, name: p.name }, pointsAdded: RULES.POINTS_CHECKIN,
+      passUsed: pass ? { percent: p.pass_percent, visitsLeft: pass.visitsLeft - 1, visitsTotal: pass.visitsTotal } : null };
   }));
 
   app.post('/api/visits/:id/skip-wait', wrap((req) => {
@@ -405,18 +419,7 @@ export function createApi(db, env) {
     if (!plan) throw new HttpError(400, 'Choose a plan.');
     run('UPDATE passes SET cancelled_at = ? WHERE user_id = ? AND cancelled_at IS NULL', nowIso(), user.id);
     const start = Date.now();
-    run('INSERT INTO passes (user_id, plan, price, started_at, expires_at) VALUES (?,?,?,?,?)', user.id, plan.id, plan.price, new Date(start).toISOString(), new Date(start + plan.days * 86400e3).toISOString());
-    return { pass: passFor(db, user.id) };
-  }));
-  // Freeze: pause the Pass for some days (illness, trip abroad): the end date moves later.
-  app.post('/api/pass/freeze', wrap((req) => {
-    const user = needUser(req, 'visitor');
-    const pass = passFor(db, user.id);
-    if (!pass) throw new HttpError(400, 'You don’t have an active Pass.');
-    const days = Math.floor(Number(req.body.days));
-    if (!(days >= 1 && days <= pass.freezeLeft)) throw new HttpError(400, pass.freezeLeft ? `You can freeze from 1 to ${pass.freezeLeft} days.` : 'This plan has no freeze days.');
-    const p = one('SELECT * FROM passes WHERE id = ?', pass.id);
-    run('UPDATE passes SET expires_at = ?, freeze_used = freeze_used + ? WHERE id = ?', new Date(new Date(p.expires_at).getTime() + days * 86400e3).toISOString(), days, p.id);
+    run('INSERT INTO passes (user_id, plan, price, started_at, expires_at, visits_total) VALUES (?,?,?,?,?,?)', user.id, plan.id, plan.price, new Date(start).toISOString(), new Date(start + plan.days * 86400e3).toISOString(), plan.visits);
     return { pass: passFor(db, user.id) };
   }));
   app.post('/api/pass/cancel', wrap((req) => {

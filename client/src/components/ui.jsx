@@ -108,8 +108,8 @@ export function ProofStamp({ proof, size = 'sm' }) {
     ['Time on site before writing', `${proof.minutesOnSite} min`],
   ];
   return (
-    <div className={`ticket relative grid grid-cols-[auto_1fr_1fr_1fr] items-center gap-x-5 rounded-xl bg-brand-soft text-brand ${big ? 'px-6 py-4' : 'px-4 py-2.5'}`}>
-      <svg viewBox="0 0 24 24" className={big ? 'h-8 w-8' : 'h-5 w-5'} aria-hidden>
+    <div className={`ticket relative grid grid-cols-3 items-center gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr_1fr_1fr] sm:gap-x-5 rounded-xl bg-brand-soft text-brand ${big ? 'px-6 py-4' : 'px-4 py-2.5'}`}>
+      <svg viewBox="0 0 24 24" className={`hidden sm:block ${big ? 'h-8 w-8' : 'h-5 w-5'}`} aria-hidden>
         <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2.2 2.2" />
         <path d="M7.5 12.4l3 3 6-6.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
